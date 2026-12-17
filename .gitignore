@@ -1,0 +1,29 @@
+# Maven build output
+target/
+pom.xml.versionsBackup
+dependency-reduced-pom.xml
+
+# Logs (logs/otp.log can contain OTP codes)
+logs/
+*.log
+
+# Secrets and local environment
+.env
+.env.*
+*.env
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+
+# macOS
+.DS_Store
+
+# Java crash files
+hs_err_pid*
+replay_pid*
