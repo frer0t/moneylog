@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -24,11 +25,18 @@ import dev.frerot.moneylog.util.Session;
 public class DashboardController {
 
     private static final int CHART_MONTHS = 12;
+    private static final int OVERVIEW_MONTHS = 6;
+    private static final int OVERVIEW_SERIES = 3;
+    private static final int RECENT = 20;
+    public static final String OTHER = "Other";
 
     public record MonthTotal(String label, BigDecimal income, BigDecimal expenses) {
     }
 
     public record CategoryTotal(String name, BigDecimal amount) {
+    }
+
+    public record Overview(List<String> labels, List<String> series, double[][] values) {
     }
 
     public record DashboardData(
@@ -41,7 +49,10 @@ public class DashboardController {
             List<BudgetDto> budgets,
             List<CategoryTotal> topExpenses,
             YearMonth month,
-            Map<Long, String> categoryIcons) {
+            Map<Long, String> categoryIcons,
+            List<TransactionDto> recent,
+            double[] dailySpending,
+            Overview overview) {
     }
 
     public DashboardData load(YearMonth selected) throws Exception {
@@ -88,8 +99,48 @@ public class DashboardController {
                 icons.put(category.id(), category.icon());
             }
         }
+        List<TransactionDto> recent = transactions.stream()
+                .sorted(Comparator.comparing(TransactionDto::date).thenComparing(TransactionDto::id).reversed())
+                .limit(RECENT)
+                .toList();
+        double[] daily = new double[current.lengthOfMonth()];
+        transactions.stream()
+                .filter(t -> t.type() == TransactionType.expense && YearMonth.from(t.date()).equals(current))
+                .forEach(t -> daily[t.date().getDayOfMonth() - 1] += t.amount().doubleValue());
         return new DashboardData(user, accounts, total, now.income(), now.expenses(), months, budgets, top, current,
-                icons);
+                icons, recent, daily, overview(transactions, current));
+    }
+
+    private static Overview overview(List<TransactionDto> transactions, YearMonth current) {
+        YearMonth first = current.minusMonths(OVERVIEW_MONTHS - 1L);
+        List<TransactionDto> expenses = transactions.stream()
+                .filter(t -> t.type() == TransactionType.expense && !YearMonth.from(t.date()).isBefore(first))
+                .toList();
+        Map<String, BigDecimal> totals = new HashMap<>();
+        expenses.forEach(t -> totals.merge(t.categoryName(), t.amount(), BigDecimal::add));
+        List<String> series = new ArrayList<>(totals.entrySet().stream()
+                .sorted(Map.Entry.<String, BigDecimal>comparingByValue().reversed())
+                .limit(OVERVIEW_SERIES)
+                .map(Map.Entry::getKey)
+                .toList());
+        boolean other = totals.size() > series.size();
+        if (other) {
+            series.add(OTHER);
+        }
+        List<String> labels = new ArrayList<>();
+        double[][] values = new double[OVERVIEW_MONTHS][series.size()];
+        for (int i = 0; i < OVERVIEW_MONTHS; i++) {
+            labels.add(first.plusMonths(i).getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH));
+        }
+        for (TransactionDto t : expenses) {
+            int month = (int) first.until(YearMonth.from(t.date()), ChronoUnit.MONTHS);
+            int index = series.indexOf(t.categoryName());
+            if (index < 0) {
+                index = series.size() - 1;
+            }
+            values[month][index] += t.amount().doubleValue();
+        }
+        return new Overview(labels, series, values);
     }
 
     private static BigDecimal sum(List<TransactionDto> transactions, YearMonth month, TransactionType type) {
