@@ -15,6 +15,7 @@ import java.awt.Point;
 import java.awt.event.ActionListener;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -154,7 +155,7 @@ public class DashboardFrame extends AppFrame {
         JPanel pair = new JPanel(new GridLayout(1, 2, GAP, 0));
         pair.setOpaque(false);
         pair.add(budgetUsedCard(data.budgets()));
-        pair.add(savingsCard(data));
+        pair.add(dailyCard(data));
         JPanel second = stack(new Component[] { balanceCard(data), pair, overviewCard(data.overview()) },
                 new double[] { 0, 0, 1 });
 
@@ -418,20 +419,31 @@ public class DashboardFrame extends AppFrame {
         return card;
     }
 
-    private JComponent savingsCard(DashboardData data) {
+    private JComponent dailyCard(DashboardData data) {
         RoundedPanel card = card();
-        BigDecimal saved = data.monthIncome().subtract(data.monthExpenses());
-        JComponent badge = null;
-        if (data.monthIncome().signum() > 0) {
-            long rate = Math.round(100 * saved.doubleValue() / data.monthIncome().doubleValue());
-            badge = Ui.pill(rate + "%", rate >= 0 ? Theme.INCOME : Theme.DANGER,
-                    rate >= 0 ? Theme.INCOME_SOFT : Theme.DANGER_SOFT);
-            badge.setToolTipText(rate + "% of income saved " + period());
+        boolean current = selected.equals(YearMonth.now());
+        int length = selected.lengthOfMonth();
+        int days = current ? LocalDate.now().getDayOfMonth() : length;
+        BigDecimal average = data.monthExpenses().divide(BigDecimal.valueOf(days), 2, RoundingMode.HALF_UP);
+        card.add(head("Daily average", Theme.TEXT,
+                Ui.pill(current ? "Day " + days + " of " + length : length + " days", Theme.TEXT, PILL_GRAY)),
+                BorderLayout.NORTH);
+
+        JLabel note;
+        if (current) {
+            BigDecimal projected = average.multiply(BigDecimal.valueOf(length));
+            BigDecimal limit = data.budgets().stream().map(BudgetDto::limitAmount)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+            boolean over = limit.signum() > 0 && projected.compareTo(limit) > 0;
+            note = Ui.label("≈ " + Formats.compact(projected.doubleValue())
+                    + (over ? ", over budget" : " by month end"), Font.PLAIN, 12f,
+                    over ? Theme.DANGER : Theme.MUTED);
+            card.setToolTipText("Spending so far divided by " + days + " days, projected to " + length + " days");
+        } else {
+            note = Ui.label("Spent per day " + period(), Font.PLAIN, 12f, Theme.MUTED);
         }
-        card.add(head("Savings", Theme.TEXT, badge), BorderLayout.NORTH);
         JPanel holder = Ui.transparent(new BorderLayout());
-        holder.add(amount(saved, 22f, saved.signum() < 0 ? Theme.DANGER : Theme.TEXT, SOFT_MUTED),
-                BorderLayout.SOUTH);
+        holder.add(Ui.column(4, amount(average, 22f, Theme.TEXT, SOFT_MUTED), note), BorderLayout.SOUTH);
         card.add(holder, BorderLayout.CENTER);
         return card;
     }
