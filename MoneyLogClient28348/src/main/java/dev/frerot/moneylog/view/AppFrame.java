@@ -17,9 +17,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
-import javax.swing.JMenuItem;
 import javax.swing.JPanel;
-import javax.swing.JPopupMenu;
 
 import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.remixicon.RemixiconAL;
@@ -128,47 +126,24 @@ public abstract class AppFrame extends JFrame {
         navHolder.add(nav);
         bar.add(navHolder, BorderLayout.CENTER);
 
-        JButton profile = roundButton(Page.PROFILE.icon(), "My profile");
-        profile.addActionListener(e -> go(Page.PROFILE));
         JButton logout = roundButton(RemixiconAL.LOGOUT_BOX_R_LINE, "Log out");
         logout.addActionListener(e -> logout(logout));
 
         Badge avatar = Badge.initials(Session.displayName(), Color.WHITE, Theme.PRIMARY, 40);
         avatar.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        avatar.setToolTipText(Session.displayName());
+        avatar.setToolTipText("My profile");
         avatar.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
-                JPopupMenu menu = userMenu(logout);
-                menu.show(avatar, avatar.getWidth() - menu.getPreferredSize().width, avatar.getHeight() + 6);
+                go(Page.PROFILE);
             }
         });
 
-        JPanel right = Ui.flow(FlowLayout.RIGHT, 8, profile, logout, avatar);
+        JPanel right = Ui.flow(FlowLayout.RIGHT, 8, logout, avatar);
         JPanel rightHolder = Ui.transparent(new GridBagLayout());
         rightHolder.add(right);
         bar.add(rightHolder, BorderLayout.EAST);
         return bar;
-    }
-
-    private JPopupMenu userMenu(JButton logoutButton) {
-        JPopupMenu menu = new JPopupMenu();
-        JPanel head = Ui.transparent(new BorderLayout());
-        head.setBorder(BorderFactory.createEmptyBorder(8, 12, 10, 12));
-        head.add(Ui.column(2,
-                Ui.label(Session.displayName(), Font.BOLD, 13.5f, Theme.TEXT),
-                Ui.label("@" + Session.username() + "  ·  " + (Session.isAdmin() ? "Administrator" : "Member"),
-                        Font.PLAIN, 12f, Theme.MUTED)));
-        menu.add(head);
-        menu.addSeparator();
-        JMenuItem profile = new JMenuItem("My profile", Ui.icon(Page.PROFILE.icon(), 16, Theme.TEXT));
-        profile.addActionListener(e -> go(Page.PROFILE));
-        JMenuItem logout = new JMenuItem("Log out", Ui.icon(RemixiconAL.LOGOUT_BOX_R_LINE, 16, Theme.DANGER));
-        logout.setForeground(Theme.DANGER);
-        logout.addActionListener(e -> logout(logoutButton));
-        menu.add(profile);
-        menu.add(logout);
-        return menu;
     }
 
     private JButton navButton(Page target) {
