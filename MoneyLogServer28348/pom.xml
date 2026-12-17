@@ -20,6 +20,8 @@
     <jbcrypt.version>0.4</jbcrypt.version>
     <logback.version>1.5.18</logback.version>
     <dotenv.version>3.2.0</dotenv.version>
+    <slf4j.version>2.0.17</slf4j.version>
+    <hikaricp.version>6.3.0</hikaricp.version>
   </properties>
 
   <dependencyManagement>
@@ -40,6 +42,16 @@
       <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <version>${hibernate.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-hikaricp</artifactId>
+      <version>${hibernate.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.zaxxer</groupId>
+      <artifactId>HikariCP</artifactId>
+      <version>${hikaricp.version}</version>
     </dependency>
     <dependency>
       <groupId>org.postgresql</groupId>
@@ -69,6 +81,11 @@
     </dependency>
 
     <!-- Logging: SLF4J + Logback -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-api</artifactId>
+      <version>${slf4j.version}</version>
+    </dependency>
     <dependency>
       <groupId>ch.qos.logback</groupId>
       <artifactId>logback-classic</artifactId>
@@ -104,7 +121,7 @@
         <artifactId>exec-maven-plugin</artifactId>
         <version>3.5.0</version>
         <configuration>
-          <mainClass>dev.frerot.moneylog.server.MoneyLogServer</mainClass>
+          <mainClass>dev.frerot.moneylog.MoneyLogServer</mainClass>
         </configuration>
       </plugin>
     </plugins>

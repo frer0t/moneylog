@@ -1,4 +1,4 @@
-package dev.frerot.moneylog.client;
+package dev.frerot.moneylog;
 
 public class MoneyLogClient {
 
