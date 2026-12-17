@@ -17,10 +17,6 @@ public final class NotificationDelivery {
         sender = emailSender;
     }
 
-    public static boolean emailEnabled() {
-        return sender != null;
-    }
-
     public static void deliver(NotificationEvent event) {
         if (sender == null) {
             fallback(event, "email not configured");

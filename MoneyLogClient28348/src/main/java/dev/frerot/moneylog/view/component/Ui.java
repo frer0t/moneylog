@@ -146,11 +146,6 @@ public final class Ui {
         return field;
     }
 
-    public static void withIcon(AbstractButton button, Ikon ikon, Color color) {
-        button.setIcon(icon(ikon, 17, color));
-        button.setIconTextGap(8);
-    }
-
     public static void styleField(JComponent field, String placeholder) {
         field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
         field.putClientProperty(FlatClientProperties.STYLE, FIELD_STYLE);

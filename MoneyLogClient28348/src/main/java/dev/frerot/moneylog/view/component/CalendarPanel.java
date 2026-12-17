@@ -33,10 +33,6 @@ import dev.frerot.moneylog.util.Theme;
 
 public class CalendarPanel extends JPanel {
 
-    public enum Mode {
-        SINGLE, RANGE
-    }
-
     private static final int CELL = 36;
     private static final int HEAD = 28;
     private static final Color FAINT = new Color(0xC4C4D0);
@@ -44,20 +40,17 @@ public class CalendarPanel extends JPanel {
     private static final String[] WEEK = { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" };
     private static final DateTimeFormatter TITLE = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
-    private final Mode mode;
     private final JLabel title = Ui.label("", Font.BOLD, 14f, Theme.TEXT);
     private final Grid grid = new Grid();
     private YearMonth shown = YearMonth.now();
-    private LocalDate start;
-    private LocalDate end;
+    private LocalDate selected;
     private LocalDate min;
     private LocalDate max;
     private Runnable onChange = () -> {
     };
 
-    public CalendarPanel(Mode mode) {
+    public CalendarPanel() {
         super(new BorderLayout(0, 8));
-        this.mode = mode;
         setOpaque(false);
         JPanel head = Ui.transparent(new BorderLayout());
         title.setHorizontalAlignment(SwingConstants.CENTER);
@@ -99,27 +92,13 @@ public class CalendarPanel extends JPanel {
     }
 
     public void setDate(LocalDate date) {
-        setRange(date, date);
-    }
-
-    public void setRange(LocalDate from, LocalDate to) {
-        start = from;
-        end = mode == Mode.SINGLE ? from : to;
-        LocalDate focus = to != null ? to : from;
-        shown = YearMonth.from(focus == null ? LocalDate.now() : focus);
+        selected = date;
+        shown = YearMonth.from(date == null ? LocalDate.now() : date);
         refresh();
     }
 
     public LocalDate date() {
-        return start;
-    }
-
-    public LocalDate start() {
-        return start;
-    }
-
-    public LocalDate end() {
-        return end;
+        return selected;
     }
 
     private void refresh() {
@@ -128,15 +107,8 @@ public class CalendarPanel extends JPanel {
     }
 
     private void pick(LocalDate day) {
-        if (mode == Mode.SINGLE || start == null || end != null || day.isBefore(start)) {
-            start = day;
-            end = mode == Mode.SINGLE ? day : null;
-        } else {
-            end = day;
-        }
-        if (!YearMonth.from(day).equals(shown)) {
-            shown = YearMonth.from(day);
-        }
+        selected = day;
+        shown = YearMonth.from(day);
         refresh();
         onChange.run();
     }
@@ -217,38 +189,28 @@ public class CalendarPanel extends JPanel {
             Font plain = Theme.font(Font.PLAIN, 13f);
             Font bold = Theme.font(Font.BOLD, 13f);
             LocalDate today = LocalDate.now();
-            LocalDate from = start;
-            LocalDate to = end != null ? end : (mode == Mode.RANGE && start != null && hover != null
-                    && !hover.isBefore(start) && !disabled(hover) ? hover : start);
             LocalDate day = first();
             for (int row = 0; row < 6; row++) {
                 for (int column = 0; column < 7; column++, day = day.plusDays(1)) {
                     int x = left + column * CELL;
                     int y = HEAD + row * CELL;
                     boolean inMonth = YearMonth.from(day).equals(shown);
-                    boolean edge = day.equals(from) || day.equals(to);
-                    boolean inside = from != null && to != null && day.isAfter(from) && day.isBefore(to);
-                    if (inside || (edge && from != null && to != null && !from.equals(to))) {
-                        g2.setColor(Theme.PRIMARY_SOFT);
-                        int bandLeft = day.equals(from) ? x + CELL / 2 : x;
-                        int bandRight = day.equals(to) ? x + CELL / 2 : x + CELL;
-                        g2.fillRect(bandLeft, y + 2, bandRight - bandLeft, CELL - 4);
-                    }
-                    if (edge) {
+                    boolean picked = day.equals(selected);
+                    if (picked) {
                         g2.setColor(Theme.PRIMARY);
                         g2.fillRoundRect(x + 2, y + 2, CELL - 4, CELL - 4, 12, 12);
                     } else if (day.equals(hover) && !disabled(day)) {
-                        g2.setColor(inside ? new Color(0xD3ECE4) : HOVER);
+                        g2.setColor(HOVER);
                         g2.fillRoundRect(x + 2, y + 2, CELL - 4, CELL - 4, 12, 12);
                     }
-                    if (day.equals(today) && !edge) {
+                    if (day.equals(today) && !picked) {
                         g2.setColor(Theme.PRIMARY);
                         g2.setStroke(new BasicStroke(1.4f));
                         g2.drawRoundRect(x + 3, y + 3, CELL - 7, CELL - 7, 11, 11);
                     }
-                    g2.setFont(edge || day.equals(today) ? bold : plain);
+                    g2.setFont(picked || day.equals(today) ? bold : plain);
                     FontMetrics fm = g2.getFontMetrics();
-                    g2.setColor(edge ? Color.WHITE : disabled(day) || !inMonth ? FAINT : Theme.TEXT);
+                    g2.setColor(picked ? Color.WHITE : disabled(day) || !inMonth ? FAINT : Theme.TEXT);
                     String text = String.valueOf(day.getDayOfMonth());
                     g2.drawString(text, x + (CELL - fm.stringWidth(text)) / 2,
                             y + (CELL - fm.getHeight()) / 2 + fm.getAscent());

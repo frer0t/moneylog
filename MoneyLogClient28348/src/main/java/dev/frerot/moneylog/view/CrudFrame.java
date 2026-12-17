@@ -156,10 +156,6 @@ public abstract class CrudFrame<T> extends AppFrame {
         return false;
     }
 
-    protected final T selected() {
-        return selected;
-    }
-
     protected final List<T> items() {
         return items;
     }

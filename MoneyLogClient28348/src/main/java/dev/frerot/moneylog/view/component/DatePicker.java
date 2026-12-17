@@ -93,7 +93,7 @@ public class DatePicker extends JButton {
 
     private void open() {
         JPopupMenu popup = new JPopupMenu();
-        CalendarPanel calendar = new CalendarPanel(CalendarPanel.Mode.SINGLE);
+        CalendarPanel calendar = new CalendarPanel();
         calendar.setMax(max);
         calendar.setMin(min);
         calendar.setDate(date);

@@ -79,15 +79,6 @@ public class UserDao {
         }
     }
 
-    public Optional<User> findByEmail(String email) {
-        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
-            return session.createQuery(
-                    "from User u left join fetch u.profile where lower(u.email) = lower(:email)", User.class)
-                    .setParameter("email", email)
-                    .uniqueResultOptional();
-        }
-    }
-
     public boolean existsByUsername(String username) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery(
