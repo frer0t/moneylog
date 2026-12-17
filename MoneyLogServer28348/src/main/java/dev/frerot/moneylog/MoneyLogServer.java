@@ -17,6 +17,7 @@ import dev.frerot.moneylog.service.impl.AccountServiceImpl;
 import dev.frerot.moneylog.service.impl.AuthServiceImpl;
 import dev.frerot.moneylog.service.impl.BudgetServiceImpl;
 import dev.frerot.moneylog.service.impl.CategoryServiceImpl;
+import dev.frerot.moneylog.service.impl.ReportServiceImpl;
 import dev.frerot.moneylog.service.impl.TransactionServiceImpl;
 import dev.frerot.moneylog.service.impl.UserServiceImpl;
 import dev.frerot.moneylog.util.Env;
@@ -49,6 +50,7 @@ public class MoneyLogServer {
         registry.rebind("CategoryService", new CategoryServiceImpl(rmiPort));
         registry.rebind("TransactionService", new TransactionServiceImpl(rmiPort));
         registry.rebind("BudgetService", new BudgetServiceImpl(rmiPort));
+        registry.rebind("ReportService", new ReportServiceImpl(rmiPort));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             log.info("Shutting down Money Log Server");

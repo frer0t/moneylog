@@ -142,4 +142,10 @@ public final class Validator {
         }
         return year;
     }
+
+    public static void dateRange(LocalDate from, LocalDate to) throws ValidationException {
+        if (from != null && to != null && from.isAfter(to)) {
+            throw new ValidationException("The start date must be before the end date");
+        }
+    }
 }
