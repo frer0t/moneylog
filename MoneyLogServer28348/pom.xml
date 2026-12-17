@@ -14,15 +14,15 @@
     <maven.compiler.release>17</maven.compiler.release>
 
     <hibernate.version>6.6.13.Final</hibernate.version>
-    <postgresql.version>42.7.5</postgresql.version>
-    <amqp-client.version>5.25.0</amqp-client.version>
+    <postgresql.version>42.7.12</postgresql.version>
+    <amqp-client.version>5.37.0</amqp-client.version>
     <resend.version>3.1.0</resend.version>
     <jbcrypt.version>0.4</jbcrypt.version>
     <logback.version>1.5.18</logback.version>
     <dotenv.version>3.2.0</dotenv.version>
     <slf4j.version>2.0.17</slf4j.version>
     <hikaricp.version>6.3.0</hikaricp.version>
-    <jackson.version>2.15.2</jackson.version>
+    <jackson.version>2.18.11</jackson.version>
   </properties>
 
   <dependencyManagement>
