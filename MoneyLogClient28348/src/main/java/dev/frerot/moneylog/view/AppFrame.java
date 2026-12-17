@@ -19,7 +19,6 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
-import org.kordamp.ikonli.Ikon;
 import org.kordamp.ikonli.remixicon.RemixiconAL;
 
 import com.formdev.flatlaf.FlatClientProperties;
@@ -42,8 +41,6 @@ public abstract class AppFrame extends JFrame {
     private static final String NAV_SELECTED_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0;"
             + "margin:8,14,8,14; background:#1E1E2A; foreground:#FFFFFF; hoverBackground:#2A2A38;"
             + "pressedBackground:#2A2A38";
-    private static final String ROUND_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:10,10,10,10;"
-            + "background:#FFFFFF; hoverBackground:#EFEFF4; pressedBackground:#E6E6EE";
 
     private static final Color WINDOW = new Color(0xE9E9EE);
     private static final Color SHELL = new Color(0xF6F6F8);
@@ -127,7 +124,12 @@ public abstract class AppFrame extends JFrame {
         navHolder.add(nav);
         bar.add(navHolder, BorderLayout.CENTER);
 
-        JButton logout = roundButton(RemixiconAL.LOGOUT_BOX_R_LINE, "Log out");
+        JButton logout = new JButton(Ui.icon(RemixiconAL.LOGOUT_BOX_R_LINE, 18, Theme.DANGER));
+        logout.setToolTipText("Log out");
+        logout.putClientProperty(FlatClientProperties.STYLE, "arc:999; borderWidth:0; focusWidth:0;"
+                + "innerFocusWidth:0; margin:10,10,10,10; background:#FCE9EA; hoverBackground:#F9D6D8;"
+                + "pressedBackground:#F5C4C7");
+        logout.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         logout.addActionListener(e -> logout(logout));
 
         Badge avatar = Badge.initials(Session.displayName(), Color.WHITE, Theme.PRIMARY, 40);
@@ -156,14 +158,6 @@ public abstract class AppFrame extends JFrame {
         button.putClientProperty(FlatClientProperties.STYLE, selected ? NAV_SELECTED_STYLE : NAV_STYLE);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.addActionListener(e -> go(target));
-        return button;
-    }
-
-    private static JButton roundButton(Ikon icon, String tooltip) {
-        JButton button = new JButton(Ui.icon(icon, 18, Theme.TEXT));
-        button.setToolTipText(tooltip);
-        button.putClientProperty(FlatClientProperties.STYLE, ROUND_STYLE);
-        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
     }
 
