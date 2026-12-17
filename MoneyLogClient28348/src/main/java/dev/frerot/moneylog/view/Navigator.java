@@ -26,6 +26,7 @@ public final class Navigator {
     public static void go(JFrame from, Page page) {
         JFrame target = switch (page) {
             case DASHBOARD -> new DashboardFrame();
+            case ACCOUNTS -> new AccountFrame();
             default -> null;
         };
         if (target == null) {
