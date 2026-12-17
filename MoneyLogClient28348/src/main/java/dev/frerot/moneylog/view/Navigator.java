@@ -31,7 +31,8 @@ public final class Navigator {
             case BUDGETS -> new BudgetFrame();
             case CATEGORIES -> new CategoryFrame();
             case USERS -> new UserManagementFrame();
-            default -> null;
+            case PROFILE -> new ProfileFrame();
+            case REPORTS -> null;
         };
         if (target == null) {
             Dialogs.info(from, page.label() + " is coming next.");
