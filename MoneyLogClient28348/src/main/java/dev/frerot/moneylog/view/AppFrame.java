@@ -37,10 +37,10 @@ import dev.frerot.moneylog.view.component.Ui;
 
 public abstract class AppFrame extends JFrame {
 
-    private static final String NAV_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:9,16,9,16;"
-            + "background:#FFFFFF; foreground:#4A4A5C; hoverBackground:#EFEFF4; pressedBackground:#E6E6EE";
+    private static final String NAV_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:8,14,8,14;"
+            + "background:#FFFFFF; foreground:#4A4A5C; hoverBackground:#F1F1F5; pressedBackground:#E8E8EF";
     private static final String NAV_SELECTED_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0;"
-            + "margin:9,16,9,16; background:#1E1E2A; foreground:#FFFFFF; hoverBackground:#2A2A38;"
+            + "margin:8,14,8,14; background:#1E1E2A; foreground:#FFFFFF; hoverBackground:#2A2A38;"
             + "pressedBackground:#2A2A38";
     private static final String ROUND_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:10,10,10,10;"
             + "background:#FFFFFF; hoverBackground:#EFEFF4; pressedBackground:#E6E6EE";
@@ -115,7 +115,8 @@ public abstract class AppFrame extends JFrame {
         logo.add(new Logo(Theme.TEXT, 18f));
         bar.add(logo, BorderLayout.WEST);
 
-        JPanel nav = Ui.flow(FlowLayout.CENTER, 6);
+        RoundedPanel nav = new RoundedPanel(new FlowLayout(FlowLayout.CENTER, 2, 0), Color.WHITE, null, 999);
+        nav.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
         for (Page target : Page.values()) {
             if (target == Page.PROFILE || (target.adminOnly() && !Session.isAdmin())) {
                 continue;
@@ -148,11 +149,9 @@ public abstract class AppFrame extends JFrame {
 
     private JButton navButton(Page target) {
         boolean selected = target == page;
-        JButton button = new JButton(target.label());
-        if (selected) {
-            button.setIcon(Ui.icon(target.icon(), 16, Color.WHITE));
-            button.setIconTextGap(8);
-        }
+        JButton button = new JButton(target.label(),
+                Ui.icon(target.icon(), 16, selected ? Color.WHITE : Theme.MUTED));
+        button.setIconTextGap(7);
         button.setFont(Theme.font(selected ? Font.BOLD : Font.PLAIN, 13f));
         button.putClientProperty(FlatClientProperties.STYLE, selected ? NAV_SELECTED_STYLE : NAV_STYLE);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
