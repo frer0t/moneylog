@@ -16,6 +16,7 @@ import java.awt.LayoutManager;
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -153,6 +154,28 @@ public final class Ui {
         field.setPreferredSize(new Dimension(field.getPreferredSize().width, 46));
     }
 
+    private static final String COMBO_STYLE = "arc:12; focusWidth:0; innerFocusWidth:0; background:#F4F6F5;"
+            + "buttonBackground:#F4F6F5; buttonEditableBackground:#F4F6F5; buttonSeparatorWidth:0;"
+            + "borderColor:#F4F6F5; focusedBorderColor:#2E9178; buttonArrowColor:#8B8B9E; popupBackground:#FFFFFF";
+
+    public static <T> JComboBox<T> combo() {
+        JComboBox<T> combo = new JComboBox<>();
+        combo.putClientProperty(FlatClientProperties.STYLE, COMBO_STYLE);
+        combo.setFont(Theme.font(Font.PLAIN, 13.5f));
+        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 46));
+        combo.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        return combo;
+    }
+
+    @SafeVarargs
+    public static <T> JComboBox<T> combo(T... items) {
+        JComboBox<T> combo = combo();
+        for (T item : items) {
+            combo.addItem(item);
+        }
+        return combo;
+    }
+
     private static BoxedIcon boxed(Ikon ikon) {
         return new BoxedIcon(icon(ikon, 15, Theme.MUTED), 28);
     }
@@ -205,9 +228,17 @@ public final class Ui {
     }
 
     public static RoundedPanel pill(String text, Color foreground, Color background) {
-        RoundedPanel pill = new RoundedPanel(new FlowLayout(FlowLayout.CENTER, 0, 0), background, null, 999);
-        pill.setBorder(BorderFactory.createEmptyBorder(3, 9, 3, 9));
-        pill.add(label(text, Font.BOLD, 11f, foreground));
+        return pill(text, foreground, background, null);
+    }
+
+    public static RoundedPanel pill(String text, Color foreground, Color background, Ikon ikon) {
+        RoundedPanel pill = new RoundedPanel(new BorderLayout(4, 0), background, null, 999);
+        pill.setBorder(BorderFactory.createEmptyBorder(4, ikon == null ? 10 : 7, 4, 10));
+        if (ikon != null) {
+            pill.add(new JLabel(icon(ikon, 13, foreground)), BorderLayout.WEST);
+        }
+        pill.add(label(text, Font.BOLD, 11.5f, foreground), BorderLayout.CENTER);
+        pill.setMaximumSize(pill.getPreferredSize());
         return pill;
     }
 

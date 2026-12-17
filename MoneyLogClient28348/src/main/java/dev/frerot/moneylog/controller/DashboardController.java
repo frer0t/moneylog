@@ -5,11 +5,16 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 import dev.frerot.moneylog.dto.AccountDto;
 import dev.frerot.moneylog.dto.BudgetDto;
+import dev.frerot.moneylog.dto.CategoryDto;
 import dev.frerot.moneylog.dto.TransactionDto;
 import dev.frerot.moneylog.dto.UserDto;
 import dev.frerot.moneylog.enums.TransactionType;
@@ -18,9 +23,12 @@ import dev.frerot.moneylog.util.Session;
 
 public class DashboardController {
 
-    private static final int CHART_MONTHS = 6;
+    private static final int CHART_MONTHS = 12;
 
     public record MonthTotal(String label, BigDecimal income, BigDecimal expenses) {
+    }
+
+    public record CategoryTotal(String name, BigDecimal amount) {
     }
 
     public record DashboardData(
@@ -31,10 +39,12 @@ public class DashboardController {
             BigDecimal monthExpenses,
             List<MonthTotal> months,
             List<BudgetDto> budgets,
-            List<TransactionDto> recent) {
+            List<CategoryTotal> topExpenses,
+            YearMonth month,
+            Map<Long, String> categoryIcons) {
     }
 
-    public DashboardData load() throws Exception {
+    public DashboardData load(YearMonth selected) throws Exception {
         String token = Session.token();
         UserDto user = ServerConnection.auth().me(token);
         Session.setCurrency(user.currency());
@@ -43,10 +53,11 @@ public class DashboardController {
         List<AccountDto> accounts = ServerConnection.accounts().list(token);
         BigDecimal total = accounts.stream().map(AccountDto::balance).reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        YearMonth current = YearMonth.now();
+        YearMonth current = selected;
         YearMonth first = current.minusMonths(CHART_MONTHS - 1L);
+        LocalDate end = current.atEndOfMonth().isAfter(LocalDate.now()) ? LocalDate.now() : current.atEndOfMonth();
         List<TransactionDto> transactions = ServerConnection.transactions()
-                .search(token, first.atDay(1), LocalDate.now(), null, null, null);
+                .search(token, first.atDay(1), end, null, null, null);
 
         List<MonthTotal> months = new ArrayList<>();
         for (int i = 0; i < CHART_MONTHS; i++) {
@@ -62,8 +73,23 @@ public class DashboardController {
                 .filter(b -> b.month() == current.getMonthValue() && b.year() == current.getYear())
                 .toList();
 
-        List<TransactionDto> recent = transactions.stream().limit(6).toList();
-        return new DashboardData(user, accounts, total, now.income(), now.expenses(), months, budgets, recent);
+        Map<String, BigDecimal> byCategory = new LinkedHashMap<>();
+        transactions.stream()
+                .filter(t -> t.type() == TransactionType.expense && YearMonth.from(t.date()).equals(current))
+                .forEach(t -> byCategory.merge(t.categoryName(), t.amount(), BigDecimal::add));
+        List<CategoryTotal> top = byCategory.entrySet().stream()
+                .map(e -> new CategoryTotal(e.getKey(), e.getValue()))
+                .sorted(Comparator.comparing(CategoryTotal::amount).reversed())
+                .limit(3)
+                .toList();
+        Map<Long, String> icons = new HashMap<>();
+        for (CategoryDto category : ServerConnection.categories().list(token)) {
+            if (category.icon() != null) {
+                icons.put(category.id(), category.icon());
+            }
+        }
+        return new DashboardData(user, accounts, total, now.income(), now.expenses(), months, budgets, top, current,
+                icons);
     }
 
     private static BigDecimal sum(List<TransactionDto> transactions, YearMonth month, TransactionType type) {
