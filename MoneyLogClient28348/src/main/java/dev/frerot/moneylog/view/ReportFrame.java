@@ -31,7 +31,9 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
+import javax.swing.JMenuItem;
 import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
@@ -69,11 +71,8 @@ import dev.frerot.moneylog.view.component.Ui;
 public class ReportFrame extends AppFrame {
 
     private static final Color PILL_GRAY = new Color(0xF1F1F5);
-    private static final String EXPORT_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0;"
-            + "margin:9,14,9,16; background:#FFFFFF; foreground:#1E1E2A; hoverBackground:#F1F1F5;"
-            + "pressedBackground:#E8E8EF";
     private static final String PRIMARY_STYLE = "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0;"
-            + "margin:9,14,9,16; background:#2E9178; foreground:#FFFFFF; hoverBackground:#237561;"
+            + "margin:9,16,9,12; background:#2E9178; foreground:#FFFFFF; hoverBackground:#237561;"
             + "pressedBackground:#237561";
 
     private final ReportController controller = new ReportController();
@@ -145,26 +144,46 @@ public class ReportFrame extends AppFrame {
     }
 
     private JComponent exportBar() {
-        JButton print = exportButton("Print", RemixiconMZ.PRINTER_LINE, EXPORT_STYLE, Theme.TEXT);
-        print.addActionListener(e -> print());
-        JButton csv = exportButton("CSV", RemixiconAL.FILE_TEXT_LINE, EXPORT_STYLE, Theme.TEXT);
-        csv.addActionListener(e -> export(Format.CSV, csv));
-        JButton excel = exportButton("Excel", RemixiconAL.FILE_EXCEL_2_LINE, EXPORT_STYLE, Theme.TEXT);
-        excel.addActionListener(e -> export(Format.EXCEL, excel));
-        JButton pdf = exportButton("Export PDF", RemixiconAL.FILE_PDF_LINE, PRIMARY_STYLE, Color.WHITE);
-        pdf.addActionListener(e -> export(Format.PDF, pdf));
-        return Ui.flow(FlowLayout.RIGHT, 8, print, csv, excel, pdf);
-    }
-
-    private JButton exportButton(String text, Ikon icon, String style, Color color) {
-        JButton button = new JButton(text, Ui.icon(icon, 16, color));
-        button.setIconTextGap(7);
-        button.setFont(Theme.font(Font.BOLD, 13f));
-        button.putClientProperty(FlatClientProperties.STYLE, style);
+        JButton button = new JButton();
+        button.setLayout(new BorderLayout(8, 0));
+        JLabel label = Ui.label("Export", Font.BOLD, 13f, Color.WHITE);
+        label.setIcon(Ui.icon(RemixiconAL.DOWNLOAD_2_LINE, 16, Color.WHITE));
+        label.setIconTextGap(8);
+        button.add(label, BorderLayout.CENTER);
+        button.add(new JLabel(Ui.icon(RemixiconAL.ARROW_DOWN_S_LINE, 16, Color.WHITE)), BorderLayout.EAST);
+        button.putClientProperty(FlatClientProperties.STYLE, PRIMARY_STYLE);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        button.setToolTipText("Download or print this report");
         button.setEnabled(false);
+        button.addActionListener(e -> {
+            JPopupMenu menu = exportMenu(button);
+            menu.show(button, button.getWidth() - menu.getPreferredSize().width, button.getHeight() + 6);
+        });
         exports.add(button);
         return button;
+    }
+
+    private JPopupMenu exportMenu(JButton source) {
+        JPopupMenu menu = new JPopupMenu();
+        menu.add(menuItem("PDF document", "Branded report to share or keep", RemixiconAL.FILE_PDF_LINE,
+                () -> export(Format.PDF, source)));
+        menu.add(menuItem("Excel workbook", "Formatted sheet you can analyse", RemixiconAL.FILE_EXCEL_2_LINE,
+                () -> export(Format.EXCEL, source)));
+        menu.add(menuItem("CSV file", "Plain data for any spreadsheet app", RemixiconAL.FILE_TEXT_LINE,
+                () -> export(Format.CSV, source)));
+        menu.addSeparator();
+        menu.add(menuItem("Print", "Send the report to a printer", RemixiconMZ.PRINTER_LINE, this::print));
+        return menu;
+    }
+
+    private static JMenuItem menuItem(String title, String detail, Ikon icon, Runnable action) {
+        JMenuItem item = new JMenuItem("<html><b>" + title + "</b><br><span style='color:#8B8B9E'>" + detail
+                + "</span></html>", new BoxedIcon(Ui.icon(icon, 16, Theme.TEXT), 34, PILL_GRAY));
+        item.setFont(Theme.font(Font.PLAIN, 12.5f));
+        item.setIconTextGap(12);
+        item.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 18));
+        item.addActionListener(e -> action.run());
+        return item;
     }
 
     private JComponent body() {
