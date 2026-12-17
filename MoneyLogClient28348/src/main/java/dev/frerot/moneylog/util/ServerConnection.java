@@ -11,6 +11,7 @@ import dev.frerot.moneylog.service.AccountService;
 import dev.frerot.moneylog.service.AuthService;
 import dev.frerot.moneylog.service.BudgetService;
 import dev.frerot.moneylog.service.CategoryService;
+import dev.frerot.moneylog.service.ReportService;
 import dev.frerot.moneylog.service.TransactionService;
 import dev.frerot.moneylog.service.UserService;
 
@@ -46,6 +47,10 @@ public final class ServerConnection {
 
     public static BudgetService budgets() throws RemoteException, NotBoundException {
         return lookup("BudgetService", BudgetService.class);
+    }
+
+    public static ReportService reports() throws RemoteException, NotBoundException {
+        return lookup("ReportService", ReportService.class);
     }
 
     public static synchronized void reset() {

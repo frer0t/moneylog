@@ -12,6 +12,7 @@ public class MoneyLogClient {
 
     public static void main(String[] args) {
         System.setProperty("apple.awt.application.name", "Money Log");
+        System.setProperty("log4j2.loggerContextFactory", "org.apache.logging.log4j.simple.SimpleLoggerContextFactory");
         SwingUtilities.invokeLater(() -> {
             Theme.install();
             LogoMark.installAppIcon();

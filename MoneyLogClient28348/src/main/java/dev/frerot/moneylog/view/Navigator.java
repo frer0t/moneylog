@@ -5,7 +5,6 @@ import java.awt.Window;
 
 import javax.swing.JFrame;
 
-import dev.frerot.moneylog.util.Dialogs;
 
 public final class Navigator {
 
@@ -32,12 +31,8 @@ public final class Navigator {
             case CATEGORIES -> new CategoryFrame();
             case USERS -> new UserManagementFrame();
             case PROFILE -> new ProfileFrame();
-            case REPORTS -> null;
+            case REPORTS -> new ReportFrame();
         };
-        if (target == null) {
-            Dialogs.info(from, page.label() + " is coming next.");
-            return;
-        }
         open(from, target);
     }
 
