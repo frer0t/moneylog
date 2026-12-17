@@ -25,11 +25,9 @@ public class TransactionController {
     public record Data(List<TransactionDto> transactions, List<AccountDto> accounts, List<CategoryDto> categories) {
     }
 
-    public Filter filter(String from, String to, Long accountId, Long categoryId) throws ValidationException {
-        LocalDate start = UiValidator.optionalDate(from, "From date");
-        LocalDate end = UiValidator.optionalDate(to, "To date");
-        UiValidator.dateRange(start, end);
-        return new Filter(start, end, accountId, categoryId);
+    public Filter filter(LocalDate from, LocalDate to, Long accountId, Long categoryId) throws ValidationException {
+        UiValidator.dateRange(from, to);
+        return new Filter(from, to, accountId, categoryId);
     }
 
     public Data load(Filter filter) throws Exception {
@@ -40,12 +38,12 @@ public class TransactionController {
                 ServerConnection.categories().list(token));
     }
 
-    public TransactionDto build(Long id, TransactionType type, String amount, String date, Long accountId,
+    public TransactionDto build(Long id, TransactionType type, String amount, LocalDate date, Long accountId,
             Long categoryId, String description, String tags) throws ValidationException {
         return new TransactionDto(id,
                 UiValidator.amount(amount, "Amount"),
                 UiValidator.required(type, "Type"),
-                UiValidator.notFuture(UiValidator.date(date, "Date"), "Date"),
+                UiValidator.notFuture(date, "Date"),
                 UiValidator.optional(description, 255, "Description"),
                 UiValidator.required(accountId, "Account"), null,
                 UiValidator.required(categoryId, "Category"), null,

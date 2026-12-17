@@ -2,7 +2,6 @@ package dev.frerot.moneylog.util;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 import java.util.regex.Pattern;
 
 import dev.frerot.moneylog.exception.ValidationException;
@@ -144,18 +143,6 @@ public final class UiValidator {
             throw new ValidationException(field + " is too large");
         }
         return amount.setScale(2);
-    }
-
-    public static LocalDate date(String value, String field) throws ValidationException {
-        try {
-            return LocalDate.parse(required(value, field));
-        } catch (DateTimeParseException e) {
-            throw new ValidationException(field + " must be a date like 2026-12-31");
-        }
-    }
-
-    public static LocalDate optionalDate(String value, String field) throws ValidationException {
-        return value == null || value.isBlank() ? null : date(value, field);
     }
 
     public static LocalDate notFuture(LocalDate date, String field) throws ValidationException {

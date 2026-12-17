@@ -1,6 +1,5 @@
 package dev.frerot.moneylog.view;
 
-import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.math.BigDecimal;
@@ -30,6 +29,7 @@ import dev.frerot.moneylog.util.Async;
 import dev.frerot.moneylog.util.Dialogs;
 import dev.frerot.moneylog.util.Formats;
 import dev.frerot.moneylog.util.Theme;
+import dev.frerot.moneylog.view.component.DatePicker;
 import dev.frerot.moneylog.view.component.Option;
 import dev.frerot.moneylog.view.component.Ui;
 
@@ -37,14 +37,14 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
 
     private final TransactionController controller = new TransactionController();
 
-    private final JTextField from = onShell(Ui.textField("From  YYYY-MM-DD"));
-    private final JTextField to = onShell(Ui.textField("To  YYYY-MM-DD"));
+    private final DatePicker from = new DatePicker("From date", true, DatePicker.Look.SHELL);
+    private final DatePicker to = new DatePicker("To date", true, DatePicker.Look.SHELL);
     private final JComboBox<Option<Long>> accountFilter = onShell(Ui.combo());
     private final JComboBox<Option<Long>> categoryFilter = onShell(Ui.combo());
 
     private final JComboBox<Option<TransactionType>> type = Ui.combo();
     private final JTextField amount = Ui.textField("0.00", RemixiconAL.COINS_LINE);
-    private final JTextField date = Ui.textField("YYYY-MM-DD", RemixiconAL.CALENDAR_LINE);
+    private final DatePicker date = new DatePicker("Pick a date", false, DatePicker.Look.FIELD);
     private final JComboBox<Option<Long>> account = Ui.combo();
     private final JComboBox<Option<Long>> category = Ui.combo();
     private final JTextField description = Ui.textField("e.g. Groceries at Simba", RemixiconAL.FILE_TEXT_LINE);
@@ -53,6 +53,7 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
     private List<AccountDto> accounts = List.of();
     private List<CategoryDto> categories = List.of();
     private TransactionDto pending;
+    private boolean populating;
 
     public TransactionFrame() {
         super(Page.TRANSACTIONS, "Transactions", "Every income and expense, with filters", "transaction");
@@ -61,6 +62,20 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
         type.addActionListener(e -> fillCategories(category, value(type), value(category)));
         accountFilter.addItem(new Option<>(null, "All accounts"));
         categoryFilter.addItem(new Option<>(null, "All categories"));
+        LocalDate today = LocalDate.now();
+        date.setMax(today);
+        from.setMax(today);
+        to.setMax(today);
+        from.onChange(() -> {
+            to.setMin(from.getDate());
+            refresh();
+        });
+        to.onChange(() -> {
+            from.setMax(to.getDate() == null ? LocalDate.now() : to.getDate());
+            refresh();
+        });
+        accountFilter.addActionListener(e -> filterChanged());
+        categoryFilter.addActionListener(e -> filterChanged());
         start();
     }
 
@@ -70,19 +85,20 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
         to.setPreferredSize(new Dimension(170, 46));
         accountFilter.setPreferredSize(new Dimension(170, 46));
         categoryFilter.setPreferredSize(new Dimension(170, 46));
-        JButton apply = Ui.primaryButton("Filter");
-        apply.setIcon(Ui.icon(RemixiconAL.FILTER_3_LINE, 16, Color.WHITE));
-        apply.addActionListener(e -> refresh());
-        JButton reset = Ui.linkButton("Reset");
+        JButton reset = Ui.linkButton("Reset filters");
         reset.addActionListener(e -> {
-            from.setText("");
-            to.setText("");
+            populating = true;
+            from.setDate(null);
+            to.setDate(null);
+            to.setMin(null);
+            from.setMax(LocalDate.now());
             accountFilter.setSelectedIndex(0);
             categoryFilter.setSelectedIndex(0);
+            populating = false;
             refresh();
         });
         JPanel row = Ui.flow(FlowLayout.LEFT, 0);
-        JComponent[] items = { from, to, accountFilter, categoryFilter, apply, reset };
+        JComponent[] items = { from, to, accountFilter, categoryFilter, reset };
         for (int i = 0; i < items.length; i++) {
             if (i > 0) {
                 row.add(Box.createHorizontalStrut(8));
@@ -115,7 +131,7 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
 
     @Override
     protected Async.Call<List<TransactionDto>> fetchCall() throws ValidationException {
-        Filter filter = controller.filter(from.getText(), to.getText(), value(accountFilter), value(categoryFilter));
+        Filter filter = controller.filter(from.getDate(), to.getDate(), value(accountFilter), value(categoryFilter));
         return () -> {
             Data data = controller.load(filter);
             accounts = data.accounts();
@@ -124,8 +140,15 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
         };
     }
 
+    private void filterChanged() {
+        if (!populating) {
+            refresh();
+        }
+    }
+
     @Override
     protected void loaded() {
+        populating = true;
         Long keepAccount = value(accountFilter);
         Long keepCategory = value(categoryFilter);
         accountFilter.removeAllItems();
@@ -142,6 +165,7 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
         }
         select(accountFilter, keepAccount);
         select(categoryFilter, keepCategory);
+        populating = false;
         fillCategories(category, value(type), null);
 
         BigDecimal income = BigDecimal.ZERO;
@@ -186,7 +210,7 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
         select(type, t.type());
         fillCategories(category, t.type(), t.categoryId());
         amount.setText(t.amount().toPlainString());
-        date.setText(t.date().toString());
+        date.setDate(t.date());
         select(account, t.accountId());
         description.setText(t.description() == null ? "" : t.description());
         tags.setText(t.tags() == null ? "" : String.join(", ", t.tags()));
@@ -196,7 +220,7 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
     protected void resetForm() {
         type.setSelectedIndex(0);
         amount.setText("");
-        date.setText(LocalDate.now().toString());
+        date.setDate(LocalDate.now());
         if (account.getItemCount() > 0) {
             account.setSelectedIndex(0);
         }
@@ -207,7 +231,7 @@ public class TransactionFrame extends CrudFrame<TransactionDto> {
     @Override
     protected Async.Call<?> saveCall(TransactionDto existing) throws ValidationException {
         TransactionDto t = controller.build(existing == null ? null : existing.id(), value(type), amount.getText(),
-                date.getText(), value(account), value(category), description.getText(), tags.getText());
+                date.getDate(), value(account), value(category), description.getText(), tags.getText());
         pending = t;
         return () -> controller.save(t, false);
     }
