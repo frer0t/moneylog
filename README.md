@@ -1,8 +1,6 @@
 # Money Log: Personal Finance Tracker
 
-MoneyLog helps people record and manage their income and expenses. It is a Java RMI client–server application with a Swing client and a Hibernate + PostgreSQL server.
-
-INSY 7312 Java Programming, final-term project. AUCA, Faculty of IT. Student ID `28348`.
+Money Log helps people record and manage their income and expenses. It is a Java RMI client–server application with a Swing client and a Hibernate + PostgreSQL server.
 
 | Folder | What it is |
 |---|---|
@@ -14,14 +12,14 @@ INSY 7312 Java Programming, final-term project. AUCA, Faculty of IT. Student ID 
 - JDK 17+
 - Maven 3.8+
 - PostgreSQL 17
-- A [CloudAMQP](https://www.cloudamqp.com) RabbitMQ instance and a [Resend](https://resend.com) API key
+- A [CloudAMQP](https://www.cloudamqp.com) RabbitMQ instance
+- A [Resend](https://resend.com) API key
 
 ## Setup
 
 Create the database:
 
 ```sql
-CREATE ROLE moneylog LOGIN PASSWORD 'your_password';
 CREATE DATABASE "28348_money_log_db" OWNER moneylog;
 ```
 

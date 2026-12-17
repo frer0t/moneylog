@@ -10,9 +10,19 @@
         <property name="hibernate.hikari.minimumIdle">2</property>
         <property name="hibernate.hikari.poolName">MoneyLogPool</property>
 
+        <property name="hibernate.default_schema">public</property>
         <property name="hibernate.hbm2ddl.auto">update</property>
         <property name="hibernate.show_sql">false</property>
         <property name="hibernate.format_sql">true</property>
         <property name="hibernate.highlight_sql">true</property>
+
+        <mapping class="dev.frerot.moneylog.model.User"/>
+        <mapping class="dev.frerot.moneylog.model.UserProfile"/>
+        <mapping class="dev.frerot.moneylog.model.Account"/>
+        <mapping class="dev.frerot.moneylog.model.Category"/>
+        <mapping class="dev.frerot.moneylog.model.Transaction"/>
+        <mapping class="dev.frerot.moneylog.model.Tag"/>
+        <mapping class="dev.frerot.moneylog.model.Budget"/>
+        <mapping class="dev.frerot.moneylog.model.OtpCode"/>
     </session-factory>
 </hibernate-configuration>
