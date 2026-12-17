@@ -6,6 +6,7 @@ import dev.frerot.moneylog.util.Dialogs;
 import dev.frerot.moneylog.util.Theme;
 import dev.frerot.moneylog.view.LoginFrame;
 import dev.frerot.moneylog.view.Navigator;
+import dev.frerot.moneylog.view.component.LogoMark;
 
 public class MoneyLogClient {
 
@@ -13,6 +14,7 @@ public class MoneyLogClient {
         System.setProperty("apple.awt.application.name", "Money Log");
         SwingUtilities.invokeLater(() -> {
             Theme.install();
+            LogoMark.installAppIcon();
             Dialogs.onSessionExpired(Navigator::toLogin);
             new LoginFrame("").setVisible(true);
         });

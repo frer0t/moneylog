@@ -13,9 +13,9 @@ import com.formdev.flatlaf.FlatLightLaf;
 
 public final class Theme {
 
-    public static final Color PRIMARY = new Color(0x7C5CFC);
-    public static final Color PRIMARY_DARK = new Color(0x6646F0);
-    public static final Color PRIMARY_SOFT = new Color(0xF1EDFF);
+    public static final Color PRIMARY = new Color(0x2E9178);
+    public static final Color PRIMARY_DARK = new Color(0x237561);
+    public static final Color PRIMARY_SOFT = new Color(0xE7F4F0);
     public static final Color BACKGROUND = new Color(0xF4F4F8);
     public static final Color SURFACE = Color.WHITE;
     public static final Color BORDER = new Color(0xEBEBF2);
@@ -34,7 +34,7 @@ public final class Theme {
     }
 
     public static void install() {
-        FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#7C5CFC"));
+        FlatLaf.setGlobalExtraDefaults(Map.of("@accentColor", "#2E9178"));
         FlatLightLaf.setup();
         UIManager.put("Panel.background", BACKGROUND);
         UIManager.put("Button.arc", 12);

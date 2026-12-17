@@ -8,6 +8,9 @@ import javax.swing.JButton;
 import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 
+import org.kordamp.ikonli.remixicon.RemixiconAL;
+import org.kordamp.ikonli.remixicon.RemixiconMZ;
+
 import dev.frerot.moneylog.controller.AuthController;
 import dev.frerot.moneylog.util.Async;
 import dev.frerot.moneylog.util.Dialogs;
@@ -16,18 +19,18 @@ import dev.frerot.moneylog.view.component.Ui;
 public class RegisterFrame extends AuthFrame {
 
     private final AuthController controller = new AuthController();
-    private final JTextField fullNameField = Ui.textField("Jane Doe");
-    private final JTextField usernameField = Ui.textField("jane.doe");
-    private final JTextField emailField = Ui.textField("jane@example.com");
-    private final JTextField phoneField = Ui.textField("07XXXXXXXX (optional)");
-    private final JPasswordField passwordField = Ui.passwordField("At least 8 characters");
-    private final JPasswordField confirmField = Ui.passwordField("Repeat password");
+    private final JTextField fullNameField = Ui.textField("Full name", RemixiconAL.ACCOUNT_CIRCLE_LINE);
+    private final JTextField usernameField = Ui.textField("Username", RemixiconMZ.USER_LINE);
+    private final JTextField emailField = Ui.textField("Email address", RemixiconMZ.MAIL_LINE);
+    private final JTextField phoneField = Ui.textField("Phone (optional)", RemixiconMZ.SMARTPHONE_LINE);
+    private final JPasswordField passwordField = Ui.passwordField("Password", RemixiconAL.LOCK_LINE);
+    private final JPasswordField confirmField = Ui.passwordField("Confirm password", RemixiconAL.LOCK_LINE);
     private final JButton createButton = Ui.primaryButton("Create account");
 
     public RegisterFrame() {
         super("Create account");
 
-        JButton signInLink = Ui.linkButton("Sign in");
+        JButton signInLink = Ui.linkButton("Log in");
         signInLink.addActionListener(e -> Navigator.open(this, new LoginFrame("")));
         createButton.addActionListener(e -> register());
         getRootPane().setDefaultButton(createButton);
@@ -35,13 +38,13 @@ public class RegisterFrame extends AuthFrame {
         setForm(Ui.column(0,
                 Ui.title("Create your account"),
                 spaced(Ui.muted("It takes less than a minute"), 6),
-                spaced(Ui.row(16, Ui.field("Full name", fullNameField), Ui.field("Username", usernameField)), 28),
-                spaced(Ui.row(16, Ui.field("Email", emailField), Ui.field("Phone", phoneField)), 16),
-                spaced(Ui.row(16, Ui.field("Password", passwordField), Ui.field("Confirm password", confirmField)),
-                        16),
-                spaced(Ui.muted("Use upper and lower case letters, a digit and a symbol."), 10),
+                spaced(fullNameField, 28),
+                spaced(Ui.row(14, usernameField, phoneField), 14),
+                spaced(emailField, 14),
+                spaced(Ui.row(14, passwordField, confirmField), 14),
+                spaced(Ui.muted("8+ characters with upper and lower case letters, a digit and a symbol."), 10),
                 spaced(createButton, 24),
-                spaced(Ui.flow(FlowLayout.CENTER, 4, Ui.muted("Already have an account?"), signInLink), 20)), 480);
+                spaced(Ui.flow(FlowLayout.CENTER, 4, Ui.muted("Already have an account?"), signInLink), 20)), 420);
         fullNameField.requestFocusInWindow();
     }
 

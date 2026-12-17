@@ -1,9 +1,9 @@
 package dev.frerot.moneylog.view.component;
 
-import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -14,31 +14,35 @@ import dev.frerot.moneylog.util.Theme;
 
 public class Logo extends JComponent {
 
-    private final Color color;
-    private final float textSize;
+    private static final String NAME = "Money Log";
 
-    public Logo(Color color, float textSize) {
-        this.color = color;
-        this.textSize = textSize;
+    private final Color textColor;
+    private final int markSize;
+    private final int gap;
+
+    public Logo(Color textColor, float textSize) {
+        this.textColor = textColor;
+        this.markSize = Math.round(textSize * 1.75f);
+        this.gap = Math.round(textSize * 0.55f);
         setFont(Theme.font(Font.BOLD, textSize));
-        int width = getFontMetrics(getFont()).stringWidth("Money Log") + (int) (textSize * 1.9f);
-        setPreferredSize(new Dimension(width, (int) (textSize * 1.6f)));
+        FontMetrics fm = getFontMetrics(getFont());
+        setPreferredSize(new Dimension(markSize + gap + fm.stringWidth(NAME) + 2,
+                Math.max(markSize, fm.getHeight()) + 2));
     }
 
     @Override
     protected void paintComponent(Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
-        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-        int d = (int) (textSize * 1.15f);
-        int top = (getHeight() - d) / 2;
-        g2.setColor(color);
-        g2.setStroke(new BasicStroke(textSize / 5f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
-        g2.drawArc(2, top, d, d, 60, 300);
-        g2.fillOval(2 + d / 2 - d / 8, top + d / 2 - d / 8, d / 4, d / 4);
+        int top = (getHeight() - markSize) / 2;
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+        g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g2.drawImage(LogoMark.image(), 0, top, markSize, markSize, null);
         g2.setFont(getFont());
-        int baseline = (getHeight() - g2.getFontMetrics().getHeight()) / 2 + g2.getFontMetrics().getAscent();
-        g2.drawString("Money Log", d + (int) (textSize * 0.6f), baseline);
+        g2.setColor(textColor);
+        FontMetrics fm = g2.getFontMetrics();
+        int baseline = (getHeight() - fm.getHeight()) / 2 + fm.getAscent();
+        g2.drawString(NAME, markSize + gap, baseline);
         g2.dispose();
     }
 }

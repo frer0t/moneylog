@@ -44,7 +44,7 @@ public class OtpFrame extends AuthFrame {
 
         JButton resendLink = Ui.linkButton("Resend code");
         resendLink.addActionListener(e -> resend(resendLink));
-        JButton backLink = Ui.linkButton("Back to sign in");
+        JButton backLink = Ui.linkButton("Back to log in");
         backLink.addActionListener(e -> Navigator.open(this, new LoginFrame(username)));
         verifyButton.addActionListener(e -> verify());
         getRootPane().setDefaultButton(verifyButton);
@@ -52,7 +52,7 @@ public class OtpFrame extends AuthFrame {
         setForm(Ui.column(0,
                 Ui.title("Check your email"),
                 spaced(sentTo, 6),
-                spaced(Ui.field("Verification code", codeField), 32),
+                spaced(codeField, 30),
                 spaced(Ui.muted("The code expires in 5 minutes."), 10),
                 spaced(verifyButton, 26),
                 spaced(Ui.flow(FlowLayout.CENTER, 4, Ui.muted("Didn't get it?"), resendLink), 22),

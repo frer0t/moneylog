@@ -9,6 +9,7 @@ import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
+import java.awt.Point;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -22,10 +23,16 @@ import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
+
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.remixicon.RemixiconAL;
+import org.kordamp.ikonli.remixicon.RemixiconMZ;
 
 import com.formdev.flatlaf.FlatClientProperties;
 
@@ -78,12 +85,12 @@ public class DashboardFrame extends AppFrame {
         MonthTotal previous = months.get(months.size() - 2);
 
         place(body, Ui.row(16,
-                statCard("Total balance", "Σ", Theme.PRIMARY, Theme.PRIMARY_SOFT, data.totalBalance(),
+                statCard("Total balance", RemixiconMZ.WALLET_3_LINE, Theme.PRIMARY, Theme.PRIMARY_SOFT, data.totalBalance(),
                         Ui.pill(data.accounts().size() + (data.accounts().size() == 1 ? " account" : " accounts"),
                                 Theme.PRIMARY, Theme.PRIMARY_SOFT)),
-                statCard("Income this month", "↑", Theme.INCOME, Theme.INCOME_SOFT, data.monthIncome(),
+                statCard("Income this month", RemixiconAL.ARROW_RIGHT_UP_LINE, Theme.INCOME, Theme.INCOME_SOFT, data.monthIncome(),
                         change(data.monthIncome(), previous.income(), true)),
-                statCard("Expenses this month", "↓", Theme.EXPENSE, Theme.EXPENSE_SOFT, data.monthExpenses(),
+                statCard("Expenses this month", RemixiconAL.ARROW_LEFT_DOWN_LINE, Theme.EXPENSE, Theme.EXPENSE_SOFT, data.monthExpenses(),
                         change(data.monthExpenses(), previous.expenses(), false))),
                 c, 0, 0, 2, 1, 0, 0);
 
@@ -94,7 +101,9 @@ public class DashboardFrame extends AppFrame {
         place(body, recentCard(data.recent()), c, 0, 2, 1, 0.63, 16, 0);
         place(body, accountsCard(data.accounts()), c, 1, 2, 1, 0.37, 16, 16);
 
-        setContent(Ui.scroll(body));
+        JScrollPane scroll = Ui.scroll(body);
+        setContent(scroll);
+        SwingUtilities.invokeLater(() -> scroll.getViewport().setViewPosition(new Point(0, 0)));
     }
 
     private static void place(JPanel panel, Component component, GridBagConstraints c, int x, int y, int width,
@@ -118,12 +127,12 @@ public class DashboardFrame extends AppFrame {
         panel.add(component, c);
     }
 
-    private static JComponent statCard(String title, String symbol, Color color, Color soft, BigDecimal amount,
+    private static JComponent statCard(String title, Ikon icon, Color color, Color soft, BigDecimal amount,
             JComponent footer) {
         RoundedPanel card = Ui.card();
         JPanel top = new JPanel(new BorderLayout(10, 0));
         top.setOpaque(false);
-        top.add(new Badge(symbol, color, soft, 34), BorderLayout.WEST);
+        top.add(Badge.icon(icon, color, soft, 36), BorderLayout.WEST);
         top.add(Ui.label(title, Font.BOLD, 13.5f, Theme.TEXT), BorderLayout.CENTER);
         card.add(top, BorderLayout.NORTH);
         card.add(Ui.label(Formats.money(amount), Font.BOLD, 24f, Theme.TEXT), BorderLayout.CENTER);
@@ -328,7 +337,9 @@ public class DashboardFrame extends AppFrame {
                 : account.type() == AccountType.cash ? Theme.INCOME_SOFT : Theme.WARNING_SOFT;
         JPanel row = new JPanel(new BorderLayout(12, 0));
         row.setOpaque(false);
-        row.add(Badge.initials(account.name(), color, soft, 36), BorderLayout.WEST);
+        Ikon icon = account.type() == AccountType.bank ? RemixiconAL.BANK_LINE
+                : account.type() == AccountType.cash ? RemixiconAL.COINS_LINE : RemixiconMZ.SMARTPHONE_LINE;
+        row.add(Badge.icon(icon, color, soft, 36), BorderLayout.WEST);
         row.add(Ui.column(2, Ui.label(account.name(), Font.BOLD, 13f, Theme.TEXT),
                 Ui.label(Formats.label(account.type()), Font.PLAIN, 12f, Theme.MUTED)), BorderLayout.CENTER);
         JPanel amount = Ui.transparent(new GridBagLayout());

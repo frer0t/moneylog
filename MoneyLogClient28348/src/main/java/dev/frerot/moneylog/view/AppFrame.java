@@ -1,6 +1,7 @@
 package dev.frerot.moneylog.view;
 
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -20,6 +21,9 @@ import javax.swing.JPanel;
 import javax.swing.JSeparator;
 import javax.swing.SwingConstants;
 
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.remixicon.RemixiconAL;
+
 import com.formdev.flatlaf.FlatClientProperties;
 
 import dev.frerot.moneylog.controller.AuthController;
@@ -29,6 +33,7 @@ import dev.frerot.moneylog.util.Session;
 import dev.frerot.moneylog.util.Theme;
 import dev.frerot.moneylog.view.component.Badge;
 import dev.frerot.moneylog.view.component.Logo;
+import dev.frerot.moneylog.view.component.LogoMark;
 import dev.frerot.moneylog.view.component.RoundedPanel;
 import dev.frerot.moneylog.view.component.Ui;
 
@@ -36,9 +41,11 @@ public abstract class AppFrame extends JFrame {
 
     private static final String NAV_STYLE = "arc:12; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:10,14,10,14;"
             + "background:#F4F4F8; foreground:#4A4A5C; hoverBackground:#EAEAF2; pressedBackground:#E4E4EE";
-    private static final String NAV_SELECTED_STYLE = "arc:12; borderWidth:1; borderColor:#E3DCFF; focusWidth:0;"
-            + "innerFocusWidth:0; margin:10,14,10,14; background:#FFFFFF; foreground:#7C5CFC;"
+    private static final String NAV_SELECTED_STYLE = "arc:12; borderWidth:1; borderColor:#CBE7DF; focusWidth:0;"
+            + "innerFocusWidth:0; margin:10,14,10,14; background:#FFFFFF; foreground:#2E9178;"
             + "hoverBackground:#FFFFFF";
+
+    private static final Color NAV_ICON = new Color(0x7A7A8E);
 
     private final Page page;
     private final JPanel content = Ui.transparent(new BorderLayout());
@@ -63,6 +70,7 @@ public abstract class AppFrame extends JFrame {
         root.add(main, BorderLayout.CENTER);
 
         setContentPane(root);
+        LogoMark.applyTo(this);
         setMinimumSize(new Dimension(1180, 760));
         setSize(1280, 820);
         setLocationRelativeTo(null);
@@ -122,7 +130,7 @@ public abstract class AppFrame extends JFrame {
         c.weighty = 0;
 
         add(sidebar, navButton(Page.PROFILE), c, 0);
-        JButton logout = navButton("Log out", false);
+        JButton logout = navButton("Log out", RemixiconAL.LOGOUT_BOX_R_LINE, false);
         logout.addActionListener(e -> logout(logout));
         add(sidebar, logout, c, 4);
         return sidebar;
@@ -141,7 +149,7 @@ public abstract class AppFrame extends JFrame {
     }
 
     private JButton navButton(Page target) {
-        JButton button = navButton(target.label(), target == page);
+        JButton button = navButton(target.label(), target.icon(), target == page);
         button.addActionListener(e -> {
             if (target != page) {
                 Navigator.go(this, target);
@@ -150,8 +158,10 @@ public abstract class AppFrame extends JFrame {
         return button;
     }
 
-    private static JButton navButton(String text, boolean selected) {
+    private static JButton navButton(String text, Ikon icon, boolean selected) {
         JButton button = new JButton(text);
+        button.setIcon(Ui.icon(icon, 19, selected ? Theme.PRIMARY : NAV_ICON));
+        button.setIconTextGap(12);
         button.setHorizontalAlignment(SwingConstants.LEFT);
         button.setFont(Theme.font(selected ? Font.BOLD : Font.PLAIN, 13.5f));
         button.putClientProperty(FlatClientProperties.STYLE, selected ? NAV_SELECTED_STYLE : NAV_STYLE);

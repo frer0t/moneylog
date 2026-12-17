@@ -3,38 +3,54 @@ package dev.frerot.moneylog.view;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.GradientPaint;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
-import java.awt.RenderingHints;
+import java.awt.Insets;
+import java.time.Year;
 
 import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
 
 import dev.frerot.moneylog.util.Theme;
-import dev.frerot.moneylog.view.component.Badge;
+import dev.frerot.moneylog.view.component.AuthIllustration;
 import dev.frerot.moneylog.view.component.Logo;
+import dev.frerot.moneylog.view.component.LogoMark;
 import dev.frerot.moneylog.view.component.Ui;
 
 public abstract class AuthFrame extends JFrame {
+
+    private static final Color SIDE_BACKGROUND = new Color(0xF4F6F5);
 
     private final JPanel formHolder = new JPanel(new GridBagLayout());
 
     protected AuthFrame(String title) {
         super("Money Log - " + title);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
+        LogoMark.applyTo(this);
+
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(Theme.SURFACE);
-        root.add(new BrandPanel(), BorderLayout.WEST);
+        root.add(buildSide(), BorderLayout.WEST);
+
+        JPanel right = new JPanel(new BorderLayout());
+        right.setBackground(Theme.SURFACE);
         formHolder.setBackground(Theme.SURFACE);
-        root.add(formHolder, BorderLayout.CENTER);
+        right.add(formHolder, BorderLayout.CENTER);
+        JLabel footer = Ui.label("© " + Year.now() + " Money Log. All rights reserved.", Font.PLAIN, 11.5f,
+                Theme.MUTED);
+        footer.setHorizontalAlignment(SwingConstants.CENTER);
+        footer.setBorder(BorderFactory.createEmptyBorder(0, 0, 26, 0));
+        right.add(footer, BorderLayout.SOUTH);
+        root.add(right, BorderLayout.CENTER);
+
         setContentPane(root);
-        setMinimumSize(new Dimension(960, 640));
+        setMinimumSize(new Dimension(1040, 680));
     }
 
     protected void setForm(JComponent form, int width) {
@@ -45,58 +61,27 @@ public abstract class AuthFrame extends JFrame {
         setLocationRelativeTo(null);
     }
 
-    private static final class BrandPanel extends JPanel {
+    private static JComponent buildSide() {
+        JPanel side = new JPanel(new BorderLayout());
+        side.setBackground(SIDE_BACKGROUND);
+        side.setPreferredSize(new Dimension(480, 680));
+        side.setBorder(BorderFactory.createEmptyBorder(40, 56, 40, 56));
+        side.add(Ui.flow(FlowLayout.LEFT, 0, new Logo(Theme.TEXT, 17f)), BorderLayout.NORTH);
 
-        BrandPanel() {
-            super(new BorderLayout());
-            setPreferredSize(new Dimension(400, 640));
-            setBorder(BorderFactory.createEmptyBorder(36, 40, 32, 40));
-            setOpaque(false);
-
-            add(new Logo(Color.WHITE, 20f), BorderLayout.NORTH);
-
-            JLabel headline = Ui.label("<html>Take control<br>of your money.</html>", Font.BOLD, 32f, Color.WHITE);
-            JLabel tagline = Ui.label(
-                    "<html>Track accounts, spending and budgets in one calm place.</html>",
-                    Font.PLAIN, 14.5f, new Color(255, 255, 255, 210));
-            add(Ui.column(0,
-                    headline,
-                    spaced(tagline, 14),
-                    spaced(feature("Every account in one view"), 34),
-                    spaced(feature("Budgets that warn you early"), 14),
-                    spaced(feature("Reports you can print or export"), 14)), BorderLayout.CENTER);
-
-            add(Ui.label("Secured with password + email code", Font.PLAIN, 12f, new Color(255, 255, 255, 170)),
-                    BorderLayout.SOUTH);
-        }
-
-        private static JComponent spaced(JComponent component, int top) {
-            component.setBorder(BorderFactory.createEmptyBorder(top, 0, 0, 0));
-            return component;
-        }
-
-        private static JPanel feature(String text) {
-            JPanel row = new JPanel(new BorderLayout(12, 0));
-            row.setOpaque(false);
-            row.add(new Badge("✓", Color.WHITE, new Color(255, 255, 255, 50), 26), BorderLayout.WEST);
-            row.add(Ui.label(text, Font.PLAIN, 14f, Color.WHITE), BorderLayout.CENTER);
-            return row;
-        }
-
-        @Override
-        protected void paintComponent(Graphics g) {
-            Graphics2D g2 = (Graphics2D) g.create();
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            int w = getWidth();
-            int h = getHeight();
-            g2.setPaint(new GradientPaint(0, 0, new Color(0x8F72FF), w, h, Theme.PRIMARY_DARK));
-            g2.fillRect(0, 0, w, h);
-            g2.setColor(new Color(255, 255, 255, 22));
-            g2.fillOval(w - 220, -120, 340, 340);
-            g2.fillOval(-140, h - 220, 320, 320);
-            g2.setColor(new Color(255, 255, 255, 14));
-            g2.fillOval(w - 140, h - 300, 220, 220);
-            g2.dispose();
-        }
+        JPanel center = Ui.transparent(new GridBagLayout());
+        GridBagConstraints c = new GridBagConstraints();
+        c.gridx = 0;
+        c.anchor = GridBagConstraints.WEST;
+        c.gridy = 0;
+        center.add(new AuthIllustration(), c);
+        c.gridy = 1;
+        c.insets = new Insets(44, 0, 0, 0);
+        center.add(Ui.label("Your money, clearly.", Font.BOLD, 26f, Theme.TEXT), c);
+        c.gridy = 2;
+        c.insets = new Insets(12, 0, 0, 0);
+        center.add(Ui.label("<html>Track your expenses, income, budgets<br>and accounts in one place.</html>", Font.PLAIN,
+                14.5f, Theme.MUTED), c);
+        side.add(center, BorderLayout.CENTER);
+        return side;
     }
 }

@@ -13,6 +13,7 @@ import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.LayoutManager;
 
+import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComponent;
@@ -26,6 +27,9 @@ import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableModel;
+
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.swing.FontIcon;
 
 import com.formdev.flatlaf.FlatClientProperties;
 
@@ -70,8 +74,8 @@ public final class Ui {
         button.setFont(Theme.font(Font.BOLD, 13.5f));
         button.putClientProperty(FlatClientProperties.STYLE,
                 "arc:12; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:9,18,9,18;"
-                        + "background:#7C5CFC; foreground:#FFFFFF; hoverBackground:#6E4EF5; pressedBackground:#6646F0;"
-                        + "disabledBackground:#C9BCFE; disabledText:#FFFFFF");
+                        + "background:#2E9178; foreground:#FFFFFF; hoverBackground:#28836C; pressedBackground:#237561;"
+                        + "disabledBackground:#A9D6CA; disabledText:#FFFFFF");
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
     }
@@ -101,10 +105,16 @@ public final class Ui {
         button.setFont(Theme.font(Font.BOLD, 13f));
         button.putClientProperty(FlatClientProperties.BUTTON_TYPE, FlatClientProperties.BUTTON_TYPE_BORDERLESS);
         button.putClientProperty(FlatClientProperties.STYLE,
-                "foreground:#7C5CFC; hoverBackground:null; pressedBackground:null; margin:0,2,0,2; focusWidth:0");
+                "foreground:#2E9178; hoverBackground:null; pressedBackground:null; margin:0,2,0,2; focusWidth:0");
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return button;
     }
+
+    public static FontIcon icon(Ikon ikon, int size, Color color) {
+        return FontIcon.of(ikon, size, color);
+    }
+
+    private static final String FIELD_STYLE = "arc:12; background:#F4F6F5; borderColor:#F4F6F5; focusedBorderColor:#2E9178; focusWidth:0; innerFocusWidth:0; margin:6,12,6,12";
 
     public static JTextField textField(String placeholder) {
         JTextField field = new JTextField();
@@ -112,18 +122,39 @@ public final class Ui {
         return field;
     }
 
+    public static JTextField textField(String placeholder, Ikon ikon) {
+        JTextField field = textField(placeholder);
+        field.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, boxed(ikon));
+        return field;
+    }
+
     public static JPasswordField passwordField(String placeholder) {
         JPasswordField field = new JPasswordField();
         styleField(field, placeholder);
-        field.putClientProperty(FlatClientProperties.STYLE, "arc:10; showRevealButton:true");
+        field.putClientProperty(FlatClientProperties.STYLE, FIELD_STYLE + "; showRevealButton:true");
         return field;
+    }
+
+    public static JPasswordField passwordField(String placeholder, Ikon ikon) {
+        JPasswordField field = passwordField(placeholder);
+        field.putClientProperty(FlatClientProperties.TEXT_FIELD_LEADING_ICON, boxed(ikon));
+        return field;
+    }
+
+    public static void withIcon(AbstractButton button, Ikon ikon, Color color) {
+        button.setIcon(icon(ikon, 17, color));
+        button.setIconTextGap(8);
     }
 
     public static void styleField(JComponent field, String placeholder) {
         field.putClientProperty(FlatClientProperties.PLACEHOLDER_TEXT, placeholder);
-        field.putClientProperty(FlatClientProperties.STYLE, "arc:10");
+        field.putClientProperty(FlatClientProperties.STYLE, FIELD_STYLE);
         field.setFont(Theme.font(Font.PLAIN, 13.5f));
-        field.setPreferredSize(new Dimension(field.getPreferredSize().width, 40));
+        field.setPreferredSize(new Dimension(field.getPreferredSize().width, 46));
+    }
+
+    private static BoxedIcon boxed(Ikon ikon) {
+        return new BoxedIcon(icon(ikon, 15, Theme.MUTED), 28);
     }
 
     public static JPanel field(String label, JComponent input) {

@@ -8,7 +8,11 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+import javax.swing.Icon;
 import javax.swing.JComponent;
+
+import org.kordamp.ikonli.Ikon;
+import org.kordamp.ikonli.swing.FontIcon;
 
 import dev.frerot.moneylog.util.Theme;
 
@@ -17,6 +21,7 @@ public class Badge extends JComponent {
     private final String text;
     private final Color foreground;
     private final Color background;
+    private Icon icon;
 
     public Badge(String text, Color foreground, Color background, int size) {
         this.text = text;
@@ -26,6 +31,12 @@ public class Badge extends JComponent {
         setPreferredSize(new Dimension(size, size));
         setMinimumSize(new Dimension(size, size));
         setMaximumSize(new Dimension(size, size));
+    }
+
+    public static Badge icon(Ikon ikon, Color foreground, Color background, int size) {
+        Badge badge = new Badge("", foreground, background, size);
+        badge.icon = FontIcon.of(ikon, Math.round(size * 0.5f), foreground);
+        return badge;
     }
 
     public static Badge initials(String name, int size) {
@@ -50,6 +61,11 @@ public class Badge extends JComponent {
         int d = Math.min(getWidth(), getHeight());
         g2.setColor(background);
         g2.fillOval(0, 0, d, d);
+        if (icon != null) {
+            icon.paintIcon(this, g2, (d - icon.getIconWidth()) / 2, (d - icon.getIconHeight()) / 2);
+            g2.dispose();
+            return;
+        }
         g2.setColor(foreground);
         g2.setFont(getFont());
         FontMetrics fm = g2.getFontMetrics();
