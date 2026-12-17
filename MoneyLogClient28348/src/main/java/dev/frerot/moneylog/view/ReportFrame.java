@@ -153,14 +153,26 @@ public class ReportFrame extends AppFrame {
         button.add(new JLabel(Ui.icon(RemixiconAL.ARROW_DOWN_S_LINE, 16, Color.WHITE)), BorderLayout.EAST);
         button.putClientProperty(FlatClientProperties.STYLE, PRIMARY_STYLE);
         button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        button.setToolTipText("Download or print this report");
+        button.setToolTipText("Download this report");
         button.setEnabled(false);
         button.addActionListener(e -> {
             JPopupMenu menu = exportMenu(button);
             menu.show(button, button.getWidth() - menu.getPreferredSize().width, button.getHeight() + 6);
         });
         exports.add(button);
-        return button;
+
+        JButton print = new JButton("Print", Ui.icon(RemixiconMZ.PRINTER_LINE, 16, Theme.TEXT));
+        print.setIconTextGap(8);
+        print.setFont(Theme.font(Font.BOLD, 13f));
+        print.putClientProperty(FlatClientProperties.STYLE, "arc:999; borderWidth:0; focusWidth:0;"
+                + "innerFocusWidth:0; margin:9,16,9,16; background:#FFFFFF; foreground:#1E1E2A;"
+                + "hoverBackground:#F1F1F5; pressedBackground:#E8E8EF");
+        print.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        print.setToolTipText("Print this report");
+        print.setEnabled(false);
+        print.addActionListener(e -> print());
+        exports.add(print);
+        return Ui.flow(FlowLayout.RIGHT, 8, print, button);
     }
 
     private JPopupMenu exportMenu(JButton source) {
@@ -171,8 +183,6 @@ public class ReportFrame extends AppFrame {
                 () -> export(Format.EXCEL, source)));
         menu.add(menuItem("CSV file", "Plain data for any spreadsheet app", RemixiconAL.FILE_TEXT_LINE,
                 () -> export(Format.CSV, source)));
-        menu.addSeparator();
-        menu.add(menuItem("Print", "Send the report to a printer", RemixiconMZ.PRINTER_LINE, this::print));
         return menu;
     }
 
