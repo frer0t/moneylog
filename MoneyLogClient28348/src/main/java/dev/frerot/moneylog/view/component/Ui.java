@@ -60,6 +60,10 @@ public final class Ui {
         return label(text, Font.PLAIN, 13f, Theme.MUTED);
     }
 
+    public static JLabel hint(String text) {
+        return muted("<html><body style='width:200px'>" + text + "</body></html>");
+    }
+
     public static JLabel fieldLabel(String text) {
         return label(text, Font.BOLD, 12.5f, Theme.TEXT);
     }
@@ -156,13 +160,14 @@ public final class Ui {
 
     private static final String COMBO_STYLE = "arc:12; focusWidth:0; innerFocusWidth:0; background:#F4F6F5;"
             + "buttonBackground:#F4F6F5; buttonEditableBackground:#F4F6F5; buttonSeparatorWidth:0;"
-            + "borderColor:#F4F6F5; focusedBorderColor:#2E9178; buttonArrowColor:#8B8B9E; popupBackground:#FFFFFF";
+            + "borderColor:#F4F6F5; focusedBorderColor:#2E9178; buttonArrowColor:#8B8B9E; popupBackground:#FFFFFF;"
+            + "disabledBackground:#F4F6F5; disabledBorderColor:#F4F6F5";
 
     public static <T> JComboBox<T> combo() {
         JComboBox<T> combo = new JComboBox<>();
         combo.putClientProperty(FlatClientProperties.STYLE, COMBO_STYLE);
         combo.setFont(Theme.font(Font.PLAIN, 13.5f));
-        combo.setPreferredSize(new Dimension(combo.getPreferredSize().width, 46));
+        combo.setPreferredSize(new Dimension(80, 46));
         combo.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         return combo;
     }
