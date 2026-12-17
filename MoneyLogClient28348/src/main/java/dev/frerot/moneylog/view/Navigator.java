@@ -28,6 +28,7 @@ public final class Navigator {
             case DASHBOARD -> new DashboardFrame();
             case ACCOUNTS -> new AccountFrame();
             case TRANSACTIONS -> new TransactionFrame();
+            case BUDGETS -> new BudgetFrame();
             default -> null;
         };
         if (target == null) {
