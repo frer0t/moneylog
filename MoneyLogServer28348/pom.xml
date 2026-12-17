@@ -22,6 +22,7 @@
     <dotenv.version>3.2.0</dotenv.version>
     <slf4j.version>2.0.17</slf4j.version>
     <hikaricp.version>6.3.0</hikaricp.version>
+    <jackson.version>2.15.2</jackson.version>
   </properties>
 
   <dependencyManagement>
@@ -71,6 +72,11 @@
       <groupId>com.resend</groupId>
       <artifactId>resend-java</artifactId>
       <version>${resend.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
     </dependency>
 
     <!-- Password + OTP hashing -->

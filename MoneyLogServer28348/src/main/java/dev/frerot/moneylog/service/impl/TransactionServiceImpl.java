@@ -1,6 +1,7 @@
 package dev.frerot.moneylog.service.impl;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.time.LocalDate;
@@ -12,11 +13,15 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import dev.frerot.moneylog.dao.AccountDao;
 import dev.frerot.moneylog.dao.BudgetDao;
 import dev.frerot.moneylog.dao.CategoryDao;
 import dev.frerot.moneylog.dao.TagDao;
 import dev.frerot.moneylog.dao.TransactionDao;
+import dev.frerot.moneylog.dao.UserDao;
 import dev.frerot.moneylog.dto.TransactionDto;
 import dev.frerot.moneylog.enums.TransactionType;
 import dev.frerot.moneylog.exception.BudgetExceededException;
@@ -24,6 +29,8 @@ import dev.frerot.moneylog.exception.InsufficientBalanceException;
 import dev.frerot.moneylog.exception.RecordNotFoundException;
 import dev.frerot.moneylog.exception.UnauthorizedAccessException;
 import dev.frerot.moneylog.exception.ValidationException;
+import dev.frerot.moneylog.messaging.NotificationEvent;
+import dev.frerot.moneylog.messaging.NotificationProducer;
 import dev.frerot.moneylog.model.Account;
 import dev.frerot.moneylog.model.Budget;
 import dev.frerot.moneylog.model.Category;
@@ -38,12 +45,15 @@ public class TransactionServiceImpl extends UnicastRemoteObject implements Trans
 
     private static final long serialVersionUID = 1L;
     private static final int MAX_TAGS = 10;
+    private static final BigDecimal ALERT_RATIO = new BigDecimal("0.80");
+    private static final Logger log = LoggerFactory.getLogger(TransactionServiceImpl.class);
 
     private final transient TransactionDao transactionDao = new TransactionDao();
     private final transient AccountDao accountDao = new AccountDao();
     private final transient CategoryDao categoryDao = new CategoryDao();
     private final transient BudgetDao budgetDao = new BudgetDao();
     private final transient TagDao tagDao = new TagDao();
+    private final transient UserDao userDao = new UserDao();
 
     public TransactionServiceImpl(int port) throws RemoteException {
         super(port);
@@ -88,7 +98,11 @@ public class TransactionServiceImpl extends UnicastRemoteObject implements Trans
         }
 
         draft.setTags(resolveTags(dto.tags()));
-        return DtoMapper.toDto(transactionDao.save(draft));
+        Transaction saved = transactionDao.save(draft);
+        if (saved.getType() == TransactionType.expense) {
+            alertIfBudgetCrossed(session.userId(), saved, saved.getAmount());
+        }
+        return DtoMapper.toDto(saved);
     }
 
     @Override
@@ -105,17 +119,23 @@ public class TransactionServiceImpl extends UnicastRemoteObject implements Trans
         accounts.put(draft.getAccount().getId(), draft.getAccount());
         checkBalances(accounts, existing, draft);
 
+        BigDecimal alreadyCounted = BigDecimal.ZERO;
         if (draft.getType() == TransactionType.expense) {
             boolean sameBudget = existing.getType() == TransactionType.expense
                     && existing.getCategory().getId().equals(draft.getCategory().getId())
                     && existing.getDate().getYear() == draft.getDate().getYear()
                     && existing.getDate().getMonthValue() == draft.getDate().getMonthValue();
-            checkBudget(session.userId(), draft, sameBudget ? existing.getAmount() : BigDecimal.ZERO, force);
+            alreadyCounted = sameBudget ? existing.getAmount() : BigDecimal.ZERO;
+            checkBudget(session.userId(), draft, alreadyCounted, force);
         }
 
         draft.setId(existing.getId());
         draft.setTags(resolveTags(dto.tags()));
-        return DtoMapper.toDto(transactionDao.update(draft));
+        Transaction saved = transactionDao.update(draft);
+        if (saved.getType() == TransactionType.expense) {
+            alertIfBudgetCrossed(session.userId(), saved, saved.getAmount().subtract(alreadyCounted));
+        }
+        return DtoMapper.toDto(saved);
     }
 
     @Override
@@ -217,6 +237,44 @@ public class TransactionServiceImpl extends UnicastRemoteObject implements Trans
             throw new BudgetExceededException("This expense goes over your '" + draft.getCategory().getName()
                     + "' budget for " + month + "/" + year + ": limit " + limit + ", already spent " + spent
                     + ", after this " + after + ". Save it anyway?");
+        }
+    }
+
+    private void alertIfBudgetCrossed(Long userId, Transaction saved, BigDecimal addedAmount) {
+        try {
+            int month = saved.getDate().getMonthValue();
+            int year = saved.getDate().getYear();
+            Optional<Budget> budget = budgetDao.findByUserCategoryMonth(userId, saved.getCategory().getId(),
+                    month, year);
+            if (budget.isEmpty() || addedAmount.signum() <= 0) {
+                return;
+            }
+            BigDecimal limit = budget.get().getLimitAmount();
+            BigDecimal warningAt = limit.multiply(ALERT_RATIO).setScale(2, RoundingMode.HALF_UP);
+            BigDecimal after = transactionDao.sumExpenses(userId, saved.getCategory().getId(), month, year);
+            BigDecimal before = after.subtract(addedAmount);
+            String category = saved.getCategory().getName();
+
+            String subject;
+            String message;
+            if (before.compareTo(limit) <= 0 && after.compareTo(limit) > 0) {
+                subject = "Budget exceeded: " + category;
+                message = "You have spent " + after + " of your " + limit + " '" + category + "' budget for "
+                        + month + "/" + year + ". You are " + after.subtract(limit) + " over the limit.";
+            } else if (before.compareTo(warningAt) < 0 && after.compareTo(warningAt) >= 0) {
+                int percent = after.multiply(BigDecimal.valueOf(100)).divide(limit, 0, RoundingMode.DOWN).intValue();
+                subject = "Budget alert: " + category + " at " + percent + "%";
+                message = "You have spent " + after + " of your " + limit + " '" + category + "' budget for "
+                        + month + "/" + year + " (" + percent + "%). " + limit.subtract(after) + " left.";
+            } else {
+                return;
+            }
+
+            userDao.findById(userId).ifPresent(user -> NotificationProducer.publish(NotificationEvent.budgetAlert(
+                    user.getEmail(), user.getUsername(),
+                    user.getProfile() == null ? null : user.getProfile().getFullName(), subject, message)));
+        } catch (RuntimeException e) {
+            log.warn("Budget alert check failed: {}", e.getMessage());
         }
     }
 

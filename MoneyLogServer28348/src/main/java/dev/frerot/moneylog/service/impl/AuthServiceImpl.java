@@ -21,6 +21,8 @@ import dev.frerot.moneylog.exception.InvalidCredentialsException;
 import dev.frerot.moneylog.exception.InvalidOtpException;
 import dev.frerot.moneylog.exception.UnauthorizedAccessException;
 import dev.frerot.moneylog.exception.ValidationException;
+import dev.frerot.moneylog.messaging.NotificationEvent;
+import dev.frerot.moneylog.messaging.NotificationProducer;
 import dev.frerot.moneylog.model.OtpCode;
 import dev.frerot.moneylog.model.User;
 import dev.frerot.moneylog.model.UserProfile;
@@ -140,8 +142,11 @@ public class AuthServiceImpl extends UnicastRemoteObject implements AuthService 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(OTP_MINUTES);
         otpDao.save(new OtpCode(user, PasswordUtil.hash(code), expiresAt));
-        OTP_LOG.info("user={} email={} code={} expires={} delivery=log-only",
-                user.getUsername(), user.getEmail(), code, expiresAt.withNano(0));
+        OTP_LOG.info("user={} email={} otp issued, expires={}", user.getUsername(), user.getEmail(),
+                expiresAt.withNano(0));
+        String fullName = user.getProfile() == null ? null : user.getProfile().getFullName();
+        NotificationProducer.publish(NotificationEvent.otp(user.getEmail(), user.getUsername(), fullName, code,
+                expiresAt.withNano(0).toString()));
     }
 
     private static String maskEmail(String email) {
