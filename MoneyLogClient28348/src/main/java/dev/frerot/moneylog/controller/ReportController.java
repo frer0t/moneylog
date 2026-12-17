@@ -183,7 +183,7 @@ public class ReportController {
         return new Report("Monthly summary", "January to December " + year,
                 List.of(new Column("Month", Kind.TEXT, 1.4f), new Column("Income", Kind.MONEY, 1.5f),
                         new Column("Expenses", Kind.MONEY, 1.5f), new Column("Net savings", Kind.SIGNED_MONEY, 1.5f),
-                        new Column("Savings rate", Kind.PERCENT, 1f), new Column("Transactions", Kind.NUMBER, 1f)),
+                        new Column("Savings rate", Kind.PERCENT, 1f), new Column("Transactions", Kind.NUMBER, 1.3f)),
                 rows, new Object[] { "Total " + year, income, expenses, net, rate(net, income), count },
                 List.of(new Highlight("Total income", Formats.money(income)),
                         new Highlight("Total expenses", Formats.money(expenses)),
@@ -203,7 +203,7 @@ public class ReportController {
         }
         String noun = kind == TransactionType.income ? "Income" : "Spending";
         return new Report(noun + " by category", range(params.from(), params.to()),
-                List.of(new Column("Category", Kind.TEXT, 2f), new Column("Transactions", Kind.NUMBER, 1f),
+                List.of(new Column("Category", Kind.TEXT, 2f), new Column("Transactions", Kind.NUMBER, 1.3f),
                         new Column("Total", Kind.MONEY, 1.5f), new Column("Share", Kind.PERCENT, 1f)),
                 rows, new Object[] { "Total", count, sum, sum.signum() == 0 ? 0d : 100d },
                 List.of(new Highlight("Total " + noun.toLowerCase(), Formats.money(sum)),

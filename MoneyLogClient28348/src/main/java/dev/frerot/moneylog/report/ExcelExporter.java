@@ -59,7 +59,7 @@ public final class ExcelExporter {
             CellStyle count = bordered(book.createCellStyle());
             count.setDataFormat(book.createDataFormat().getFormat("#,##0"));
             CellStyle percent = bordered(book.createCellStyle());
-            percent.setDataFormat(book.createDataFormat().getFormat("0.0\"%\""));
+            percent.setDataFormat(book.createDataFormat().getFormat("0.0%"));
             Font boldFont = book.createFont();
             boldFont.setBold(true);
             XSSFCellStyle totalText = book.createCellStyle();
@@ -69,6 +69,9 @@ public final class ExcelExporter {
             XSSFCellStyle totalNumber = book.createCellStyle();
             totalNumber.cloneStyleFrom(totalText);
             totalNumber.setDataFormat(book.createDataFormat().getFormat(money));
+            XSSFCellStyle totalPercent = book.createCellStyle();
+            totalPercent.cloneStyleFrom(totalText);
+            totalPercent.setDataFormat(book.createDataFormat().getFormat("0.0%"));
 
             int r = 0;
             cell(sheet.createRow(r++), 0, "Money Log - " + report.title(), title);
@@ -105,8 +108,8 @@ public final class ExcelExporter {
                 Row row = sheet.createRow(r);
                 for (int c = 0; c < width; c++) {
                     Report.Kind kind = report.columns().get(c).kind();
-                    write(row, c, report.totals()[c], kind,
-                            report.columns().get(c).numeric() && kind != Report.Kind.NUMBER ? totalNumber : totalText);
+                    write(row, c, report.totals()[c], kind, kind == Report.Kind.PERCENT ? totalPercent
+                            : report.columns().get(c).numeric() && kind != Report.Kind.NUMBER ? totalNumber : totalText);
                 }
             }
             sheet.createFreezePane(0, firstData);
@@ -130,7 +133,9 @@ public final class ExcelExporter {
         if (value == null) {
             return;
         }
-        if (value instanceof BigDecimal decimal) {
+        if (kind == Report.Kind.PERCENT && value instanceof Number n) {
+            cell.setCellValue(n.doubleValue() / 100);
+        } else if (value instanceof BigDecimal decimal) {
             cell.setCellValue(decimal.doubleValue());
         } else if (value instanceof Number n && kind != Report.Kind.TEXT) {
             cell.setCellValue(n.doubleValue());
