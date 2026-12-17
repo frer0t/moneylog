@@ -1,5 +1,7 @@
 package dev.frerot.moneylog.model;
 
+import dev.frerot.moneylog.enums.AccountType;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;

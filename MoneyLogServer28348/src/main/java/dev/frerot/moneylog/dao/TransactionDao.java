@@ -2,14 +2,20 @@ package dev.frerot.moneylog.dao;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.hibernate.Session;
 
+import jakarta.persistence.LockModeType;
+
+import dev.frerot.moneylog.model.Account;
+import dev.frerot.moneylog.model.Category;
 import dev.frerot.moneylog.model.Tag;
 import dev.frerot.moneylog.model.Transaction;
-import dev.frerot.moneylog.model.TransactionType;
+import dev.frerot.moneylog.enums.TransactionType;
 import dev.frerot.moneylog.util.HibernateUtil;
 
 public class TransactionDao {
@@ -24,6 +30,12 @@ public class TransactionDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             var tx = session.beginTransaction();
             try {
+                Account account = session.find(Account.class, transaction.getAccount().getId(),
+                        LockModeType.PESSIMISTIC_WRITE);
+                account.setBalance(account.getBalance().add(signedAmount(transaction)));
+                transaction.setAccount(account);
+                transaction.setCategory(session.find(Category.class, transaction.getCategory().getId()));
+                transaction.setTags(loadTags(session, transaction.getTags()));
                 session.persist(transaction);
                 tx.commit();
                 return transaction;
@@ -34,13 +46,28 @@ public class TransactionDao {
         }
     }
 
-    public Transaction update(Transaction transaction) {
+    public Transaction update(Transaction changes) {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             var tx = session.beginTransaction();
             try {
-                Transaction merged = session.merge(transaction);
+                Transaction existing = session.find(Transaction.class, changes.getId());
+                Account oldAccount = session.find(Account.class, existing.getAccount().getId(),
+                        LockModeType.PESSIMISTIC_WRITE);
+                oldAccount.setBalance(oldAccount.getBalance().subtract(signedAmount(existing)));
+                Account newAccount = session.find(Account.class, changes.getAccount().getId(),
+                        LockModeType.PESSIMISTIC_WRITE);
+                newAccount.setBalance(newAccount.getBalance().add(signedAmount(changes)));
+
+                existing.setAmount(changes.getAmount());
+                existing.setType(changes.getType());
+                existing.setDate(changes.getDate());
+                existing.setDescription(changes.getDescription());
+                existing.setAccount(newAccount);
+                existing.setCategory(session.find(Category.class, changes.getCategory().getId()));
+                existing.getTags().clear();
+                existing.getTags().addAll(loadTags(session, changes.getTags()));
                 tx.commit();
-                return merged;
+                return existing;
             } catch (RuntimeException e) {
                 tx.rollback();
                 throw e;
@@ -54,6 +81,9 @@ public class TransactionDao {
             try {
                 Transaction transaction = session.find(Transaction.class, id);
                 if (transaction != null) {
+                    Account account = session.find(Account.class, transaction.getAccount().getId(),
+                            LockModeType.PESSIMISTIC_WRITE);
+                    account.setBalance(account.getBalance().subtract(signedAmount(transaction)));
                     session.remove(transaction);
                 }
                 tx.commit();
@@ -63,6 +93,20 @@ public class TransactionDao {
                 throw e;
             }
         }
+    }
+
+    public static BigDecimal signedAmount(Transaction transaction) {
+        return transaction.getType() == TransactionType.income
+                ? transaction.getAmount()
+                : transaction.getAmount().negate();
+    }
+
+    private static Set<Tag> loadTags(Session session, Set<Tag> tags) {
+        Set<Tag> loaded = new HashSet<>();
+        for (Tag tag : tags) {
+            loaded.add(session.find(Tag.class, tag.getId()));
+        }
+        return loaded;
     }
 
     public Optional<Transaction> findById(Long id) {

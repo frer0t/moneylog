@@ -6,7 +6,7 @@ import java.util.Optional;
 import org.hibernate.Session;
 
 import dev.frerot.moneylog.model.Category;
-import dev.frerot.moneylog.model.CategoryType;
+import dev.frerot.moneylog.enums.CategoryType;
 import dev.frerot.moneylog.util.HibernateUtil;
 
 public class CategoryDao {
@@ -89,6 +89,15 @@ public class CategoryDao {
         try (Session session = HibernateUtil.getSessionFactory().openSession()) {
             return session.createQuery(
                     "select count(t) from Transaction t where t.category.id = :categoryId", Long.class)
+                    .setParameter("categoryId", categoryId)
+                    .getSingleResult();
+        }
+    }
+
+    public long countBudgets(Long categoryId) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.createQuery(
+                    "select count(b) from Budget b where b.category.id = :categoryId", Long.class)
                     .setParameter("categoryId", categoryId)
                     .getSingleResult();
         }

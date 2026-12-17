@@ -1,4 +1,4 @@
-package dev.frerot.moneylog.model;
+package dev.frerot.moneylog.enums;
 
 public enum TransactionType {
     income, expense

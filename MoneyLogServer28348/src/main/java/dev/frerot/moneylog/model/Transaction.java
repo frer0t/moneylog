@@ -1,5 +1,7 @@
 package dev.frerot.moneylog.model;
 
+import dev.frerot.moneylog.enums.TransactionType;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
@@ -82,6 +84,10 @@ public class Transaction {
         return id;
     }
 
+    public void setId(Long id) {
+        this.id = id;
+    }
+
     public BigDecimal getAmount() {
         return amount;
     }
@@ -132,5 +138,9 @@ public class Transaction {
 
     public Set<Tag> getTags() {
         return tags;
+    }
+
+    public void setTags(Set<Tag> tags) {
+        this.tags = tags;
     }
 }

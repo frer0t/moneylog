@@ -1,5 +1,7 @@
 package dev.frerot.moneylog.model;
 
+import dev.frerot.moneylog.enums.Role;
+
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
