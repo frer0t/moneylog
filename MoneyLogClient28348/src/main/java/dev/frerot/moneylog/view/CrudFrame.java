@@ -137,6 +137,10 @@ public abstract class CrudFrame<T> extends AppFrame {
         return true;
     }
 
+    protected boolean canEdit(T item) {
+        return true;
+    }
+
     protected boolean canDelete() {
         return true;
     }
@@ -395,7 +399,7 @@ public abstract class CrudFrame<T> extends AppFrame {
     private void updateState() {
         boolean editing = selected != null;
         addButton.setEnabled(!editing);
-        updateButton.setEnabled(editing);
+        updateButton.setEnabled(editing && canEdit(selected));
         deleteButton.setEnabled(editing);
         formTitle.setText(editing ? "Edit " + noun : canCreate() ? "New " + noun : "Details");
         formSubtitle.setText(editing ? describe(selected)

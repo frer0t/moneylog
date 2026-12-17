@@ -1,8 +1,10 @@
 package dev.frerot.moneylog.view;
 
+import java.awt.FlowLayout;
 import java.awt.Font;
 import java.util.List;
 
+import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
@@ -12,6 +14,7 @@ import dev.frerot.moneylog.dto.UserDto;
 import dev.frerot.moneylog.enums.Role;
 import dev.frerot.moneylog.util.Async;
 import dev.frerot.moneylog.util.Formats;
+import dev.frerot.moneylog.util.Session;
 import dev.frerot.moneylog.util.Theme;
 import dev.frerot.moneylog.view.component.Option;
 import dev.frerot.moneylog.view.component.Ui;
@@ -25,6 +28,10 @@ public class UserManagementFrame extends CrudFrame<UserDto> {
     private final JLabel joined = value();
     private final JComboBox<Option<Role>> role = Ui.combo();
     private final JComboBox<Option<Boolean>> status = Ui.combo();
+    private final JComponent selfNote = Ui.column(6,
+            Ui.muted("<html>This is your own account. Your role and access can't be changed here. "
+                    + "Edit your details on your profile.</html>"),
+            Ui.flow(FlowLayout.LEFT, 0, profileLink()));
 
     public UserManagementFrame() {
         super(Page.USERS, "Users", "Manage roles and access for everyone using Money Log", "user");
@@ -35,6 +42,16 @@ public class UserManagementFrame extends CrudFrame<UserDto> {
         start();
     }
 
+    private JButton profileLink() {
+        JButton link = Ui.linkButton("Open my profile");
+        link.addActionListener(e -> go(Page.PROFILE));
+        return link;
+    }
+
+    private static boolean isSelf(UserDto u) {
+        return u != null && u.id().equals(Session.userId());
+    }
+
     private static JLabel value() {
         return Ui.label("-", Font.BOLD, 13.5f, Theme.TEXT);
     }
@@ -42,6 +59,11 @@ public class UserManagementFrame extends CrudFrame<UserDto> {
     @Override
     protected boolean canCreate() {
         return false;
+    }
+
+    @Override
+    protected boolean canEdit(UserDto u) {
+        return !isSelf(u);
     }
 
     @Override
@@ -83,7 +105,8 @@ public class UserManagementFrame extends CrudFrame<UserDto> {
                 Ui.column(4, Ui.muted("Email"), email),
                 Ui.row(10, Ui.column(4, Ui.muted("Phone"), phone), Ui.column(4, Ui.muted("Joined"), joined)),
                 Ui.field("Role", role),
-                Ui.field("Access", status));
+                Ui.field("Access", status),
+                selfNote);
     }
 
     @Override
@@ -94,8 +117,10 @@ public class UserManagementFrame extends CrudFrame<UserDto> {
         joined.setText(u.createdAt() == null ? "-" : Formats.date(u.createdAt().toLocalDate()));
         select(role, u.role());
         select(status, u.active());
-        role.setEnabled(true);
-        status.setEnabled(true);
+        boolean self = isSelf(u);
+        role.setEnabled(!self);
+        status.setEnabled(!self);
+        selfNote.setVisible(self);
     }
 
     @Override
@@ -107,6 +132,7 @@ public class UserManagementFrame extends CrudFrame<UserDto> {
         status.setSelectedIndex(0);
         role.setEnabled(false);
         status.setEnabled(false);
+        selfNote.setVisible(false);
     }
 
     @Override

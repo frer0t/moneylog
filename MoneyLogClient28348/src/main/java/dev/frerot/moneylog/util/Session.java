@@ -28,6 +28,10 @@ public final class Session {
         return current == null ? null : current.token();
     }
 
+    public static Long userId() {
+        return current == null ? null : current.userId();
+    }
+
     public static String username() {
         return current == null ? "" : current.username();
     }
