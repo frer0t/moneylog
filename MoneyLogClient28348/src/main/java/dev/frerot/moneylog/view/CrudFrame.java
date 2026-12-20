@@ -312,6 +312,11 @@ public abstract class CrudFrame<T> extends AppFrame {
         return card;
     }
 
+    @Override
+    protected void dataChanged() {
+        refresh();
+    }
+
     protected final void refresh() {
         Async.Call<List<T>> call;
         try {

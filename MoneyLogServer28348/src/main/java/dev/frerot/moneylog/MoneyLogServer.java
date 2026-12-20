@@ -9,11 +9,13 @@ import org.hibernate.Session;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import dev.frerot.moneylog.ai.AiGatewayClient;
 import dev.frerot.moneylog.messaging.EmailSender;
 import dev.frerot.moneylog.messaging.NotificationConsumer;
 import dev.frerot.moneylog.messaging.NotificationDelivery;
 import dev.frerot.moneylog.messaging.NotificationProducer;
 import dev.frerot.moneylog.service.impl.AccountServiceImpl;
+import dev.frerot.moneylog.service.impl.AiServiceImpl;
 import dev.frerot.moneylog.service.impl.AuthServiceImpl;
 import dev.frerot.moneylog.service.impl.BudgetServiceImpl;
 import dev.frerot.moneylog.service.impl.CategoryServiceImpl;
@@ -44,13 +46,20 @@ public class MoneyLogServer {
         startNotifications();
 
         Registry registry = LocateRegistry.createRegistry(rmiPort);
+        AccountServiceImpl accounts = new AccountServiceImpl(rmiPort);
+        CategoryServiceImpl categories = new CategoryServiceImpl(rmiPort);
+        TransactionServiceImpl transactions = new TransactionServiceImpl(rmiPort);
+        BudgetServiceImpl budgets = new BudgetServiceImpl(rmiPort);
+        ReportServiceImpl reports = new ReportServiceImpl(rmiPort);
         registry.rebind("AuthService", new AuthServiceImpl(rmiPort));
         registry.rebind("UserService", new UserServiceImpl(rmiPort));
-        registry.rebind("AccountService", new AccountServiceImpl(rmiPort));
-        registry.rebind("CategoryService", new CategoryServiceImpl(rmiPort));
-        registry.rebind("TransactionService", new TransactionServiceImpl(rmiPort));
-        registry.rebind("BudgetService", new BudgetServiceImpl(rmiPort));
-        registry.rebind("ReportService", new ReportServiceImpl(rmiPort));
+        registry.rebind("AccountService", accounts);
+        registry.rebind("CategoryService", categories);
+        registry.rebind("TransactionService", transactions);
+        registry.rebind("BudgetService", budgets);
+        registry.rebind("ReportService", reports);
+        registry.rebind("AiService",
+                new AiServiceImpl(rmiPort, aiClient(), accounts, categories, transactions, budgets, reports));
 
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             log.info("Shutting down Money Log Server");
@@ -65,6 +74,17 @@ public class MoneyLogServer {
 
         log.info("Money Log Server ready on {}:{} with services {}", rmiHost, rmiPort, String.join(", ", registry.list()));
         new CountDownLatch(1).await();
+    }
+
+    private static AiGatewayClient aiClient() {
+        String apiKey = Env.get("AI_GATEWAY_API_KEY");
+        if (apiKey == null) {
+            log.warn("AI: AI_GATEWAY_API_KEY not set, the assistant is disabled");
+            return null;
+        }
+        String model = Env.get("AI_MODEL", "google/gemini-2.5-flash");
+        log.info("AI: Vercel AI Gateway enabled, model '{}'", model);
+        return new AiGatewayClient(apiKey, model, Env.get("AI_GATEWAY_URL", AiGatewayClient.DEFAULT_BASE_URL));
     }
 
     private static void startNotifications() {

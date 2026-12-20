@@ -7,6 +7,8 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagLayout;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -17,6 +19,7 @@ import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
+import javax.swing.JLayeredPane;
 import javax.swing.JPanel;
 
 import org.kordamp.ikonli.remixicon.RemixiconAL;
@@ -24,10 +27,12 @@ import org.kordamp.ikonli.remixicon.RemixiconAL;
 import com.formdev.flatlaf.FlatClientProperties;
 
 import dev.frerot.moneylog.controller.AuthController;
+import dev.frerot.moneylog.util.AssistantHistory;
 import dev.frerot.moneylog.util.Async;
 import dev.frerot.moneylog.util.Dialogs;
 import dev.frerot.moneylog.util.Session;
 import dev.frerot.moneylog.util.Theme;
+import dev.frerot.moneylog.view.assistant.AssistantPanel;
 import dev.frerot.moneylog.view.component.Badge;
 import dev.frerot.moneylog.view.component.Logo;
 import dev.frerot.moneylog.view.component.LogoMark;
@@ -50,6 +55,8 @@ public abstract class AppFrame extends JFrame {
     private final JPanel action = Ui.transparent(new GridBagLayout());
     private final JLabel titleLabel;
     private final JLabel subtitleLabel;
+    private AssistantPanel assistant;
+    private JButton launcher;
 
     protected AppFrame(Page page, String title, String subtitle) {
         super("Money Log - " + page.label());
@@ -72,6 +79,7 @@ public abstract class AppFrame extends JFrame {
         root.add(shell);
 
         setContentPane(root);
+        installAssistant();
         LogoMark.applyTo(this);
         setMinimumSize(new Dimension(1180, 780));
         setSize(1300, 860);
@@ -83,6 +91,47 @@ public abstract class AppFrame extends JFrame {
                 exitApplication();
             }
         });
+    }
+
+    /** Called after the assistant adds a transaction, so pages can reload their data. */
+    protected void dataChanged() {
+    }
+
+    private void installAssistant() {
+        launcher = AssistantPanel.launcher();
+        assistant = new AssistantPanel(() -> showAssistant(false), this::dataChanged);
+        launcher.addActionListener(e -> showAssistant(true));
+
+        JLayeredPane layers = getLayeredPane();
+        layers.add(assistant, JLayeredPane.PALETTE_LAYER);
+        layers.add(launcher, JLayeredPane.PALETTE_LAYER);
+        layers.addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentResized(ComponentEvent e) {
+                positionAssistant();
+            }
+        });
+        showAssistant(AssistantHistory.isOpen());
+    }
+
+    private void positionAssistant() {
+        JLayeredPane layers = getLayeredPane();
+        int width = layers.getWidth();
+        int height = layers.getHeight();
+        launcher.setBounds(width - 56 - 44, height - 56 - 44, 56, 56);
+        int panelWidth = AssistantPanel.CARD_WIDTH + AssistantPanel.SHADOW * 2;
+        assistant.setBounds(width - panelWidth - 16, 16, panelWidth, Math.max(0, height - 32));
+        assistant.revalidate();
+    }
+
+    private void showAssistant(boolean open) {
+        AssistantHistory.setOpen(open);
+        assistant.setVisible(open);
+        launcher.setVisible(!open);
+        positionAssistant();
+        if (open) {
+            assistant.focusInput();
+        }
     }
 
     protected void setContent(JComponent component) {

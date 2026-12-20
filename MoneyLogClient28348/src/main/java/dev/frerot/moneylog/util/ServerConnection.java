@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import dev.frerot.moneylog.service.AccountService;
+import dev.frerot.moneylog.service.AiService;
 import dev.frerot.moneylog.service.AuthService;
 import dev.frerot.moneylog.service.BudgetService;
 import dev.frerot.moneylog.service.CategoryService;
@@ -51,6 +52,10 @@ public final class ServerConnection {
 
     public static ReportService reports() throws RemoteException, NotBoundException {
         return lookup("ReportService", ReportService.class);
+    }
+
+    public static AiService ai() throws RemoteException, NotBoundException {
+        return lookup("AiService", AiService.class);
     }
 
     public static synchronized void reset() {

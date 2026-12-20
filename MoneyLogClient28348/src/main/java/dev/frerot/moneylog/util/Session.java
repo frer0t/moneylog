@@ -18,6 +18,7 @@ public final class Session {
     public static void clear() {
         current = null;
         currency = "RWF";
+        AssistantHistory.clear();
     }
 
     public static boolean isActive() {

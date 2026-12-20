@@ -109,6 +109,11 @@ public class DashboardFrame extends AppFrame {
         load(loading);
     }
 
+    @Override
+    protected void dataChanged() {
+        load(null);
+    }
+
     private void load(Component source) {
         YearMonth month = selected;
         Async.run(source, () -> controller.load(month), this::render);
