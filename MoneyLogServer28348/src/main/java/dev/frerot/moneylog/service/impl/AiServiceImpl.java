@@ -49,11 +49,6 @@ import dev.frerot.moneylog.service.TransactionService;
 import dev.frerot.moneylog.util.SessionManager;
 import dev.frerot.moneylog.util.SessionManager.UserSession;
 
-/**
- * The Money Log assistant. Every message is answered with a single model request: the user's data is summarised
- * (with totals computed here, not by the model) and sent along with the conversation. Data comes from the other
- * services called with the caller's token, so the assistant only ever sees what the user could see in the app.
- */
 public class AiServiceImpl extends UnicastRemoteObject implements AiService {
 
     private static final long serialVersionUID = 1L;
@@ -76,7 +71,6 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
     private final transient ReportService reports;
     private final transient ObjectMapper json = new ObjectMapper();
 
-    /** @param client the gateway client, or null when AI is not configured */
     public AiServiceImpl(int port, AiGatewayClient client, AccountService accounts, CategoryService categories,
             TransactionService transactions, BudgetService budgets, ReportService reports) throws RemoteException {
         super(port);
@@ -120,14 +114,12 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
             log.warn("Assistant failed for user {}: {}", session.userId(), e.getMessage());
             throw new ValidationException("The assistant didn't respond. Please try again.");
         }
-        // Messages are not logged: they are the user's financial data.
         log.info("Assistant reply for user {} via {} in {} ms", session.userId(), client.model(),
                 (System.nanoTime() - started) / 1_000_000);
 
         return toReply(reply, accountList, categoryList, today);
     }
 
-    /** Validates the conversation and keeps its most recent turns, ending with the user's message. */
     private static List<Message> turns(List<ChatMessageDto> conversation) throws ValidationException {
         if (conversation == null || conversation.isEmpty()) {
             throw new ValidationException("Type a message first");
@@ -188,7 +180,6 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
                 """.formatted(today, today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH));
     }
 
-    /** A compact, pre-computed view of the user's data, built with the user's own token. */
     private String snapshot(String token, List<AccountDto> accountList, List<CategoryDto> categoryList,
             LocalDate today) throws RemoteException, UnauthorizedAccessException, ValidationException {
         StringBuilder out = new StringBuilder("DATA\n");
@@ -284,10 +275,6 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
         return new ChatReplyDto(text, proposal, accountName, categoryName);
     }
 
-    /**
-     * Keeps a proposed transaction only if it is complete and valid for this user: an owned account, a category of
-     * the right type, a positive amount and a date that is not in the future. Otherwise returns null.
-     */
     private static TransactionDraftDto toDraft(JsonNode node, List<AccountDto> accountList,
             List<CategoryDto> categoryList, LocalDate today) {
         TransactionType type = "income".equalsIgnoreCase(node.path("type").asText())
@@ -303,7 +290,6 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
                     amount = value.setScale(2, RoundingMode.HALF_UP);
                 }
             } catch (NumberFormatException ignored) {
-                // incomplete proposal, dropped below
             }
         }
 
@@ -313,7 +299,6 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
                 LocalDate parsed = LocalDate.parse(node.path("date").asText());
                 date = parsed.isAfter(today) ? today : parsed;
             } catch (DateTimeParseException ignored) {
-                // fall back to today
             }
         }
 
@@ -360,7 +345,6 @@ public class AiServiceImpl extends UnicastRemoteObject implements AiService {
                     return node;
                 }
             } catch (IOException ignored) {
-                // handled below
             }
         }
         log.warn("Assistant: reply was not a JSON object");

@@ -93,7 +93,6 @@ public abstract class AppFrame extends JFrame {
         });
     }
 
-    /** Called after the assistant adds a transaction, so pages can reload their data. */
     protected void dataChanged() {
     }
 

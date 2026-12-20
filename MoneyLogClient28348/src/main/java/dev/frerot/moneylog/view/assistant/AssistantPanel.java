@@ -55,10 +55,6 @@ import dev.frerot.moneylog.view.component.RoundedPanel;
 import dev.frerot.moneylog.view.component.ScrollablePanel;
 import dev.frerot.moneylog.view.component.Ui;
 
-/**
- * The Money Log assistant: a chat sidebar that floats over every page. It answers questions about the user's own
- * data and prepares transactions as cards the user confirms with Add.
- */
 public class AssistantPanel extends JPanel {
 
     public static final int CARD_WIDTH = 400;
@@ -119,7 +115,6 @@ public class AssistantPanel extends JPanel {
         render();
     }
 
-    /** The round button that opens the assistant. */
     public static JButton launcher() {
         JButton button = iconButton(RemixiconMZ.MAGIC_FILL, 22, Color.WHITE,
                 "arc:999; borderWidth:0; focusWidth:0; innerFocusWidth:0; margin:0,0,0,0; background:#2E9178;"
@@ -135,7 +130,6 @@ public class AssistantPanel extends JPanel {
 
     @Override
     protected void paintComponent(Graphics g) {
-        // A soft drop shadow so the sidebar reads as floating above the page.
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         for (int i = SHADOW; i > 0; i--) {
@@ -147,8 +141,6 @@ public class AssistantPanel extends JPanel {
         g2.dispose();
         super.paintComponent(g);
     }
-
-    // ---------------------------------------------------------------- layout
 
     private JComponent header() {
         RoundedPanel badge = new RoundedPanel(new GridBagLayout(), Theme.PRIMARY_SOFT, null, 12);
@@ -187,8 +179,6 @@ public class AssistantPanel extends JPanel {
     }
 
     private JComponent footer() {
-        // FlatLaf stretches a trailing component to the field's full height, so the button sits in a holder
-        // that keeps it a fixed 32 x 32 circle, centred vertically.
         Dimension size = new Dimension(32, 32);
         send.setPreferredSize(size);
         send.setMinimumSize(size);
@@ -298,7 +288,6 @@ public class AssistantPanel extends JPanel {
         return row(column, BorderLayout.CENTER);
     }
 
-    /** A full-width row that holds its content on one side and never grows taller than it needs. */
     private static JComponent row(JComponent content, boolean right) {
         return row(content, right ? BorderLayout.EAST : BorderLayout.WEST);
     }
@@ -345,8 +334,6 @@ public class AssistantPanel extends JPanel {
         typingTimer.start();
         return bubble;
     }
-
-    // ---------------------------------------------------------------- transaction card
 
     private JComponent card(Entry entry) {
         ChatReplyDto reply = entry.reply();
@@ -429,8 +416,6 @@ public class AssistantPanel extends JPanel {
         });
     }
 
-    // ---------------------------------------------------------------- sending
-
     private void submit(String raw) {
         String text = raw == null ? "" : raw.trim();
         if (text.isEmpty() || busy) {
@@ -470,8 +455,6 @@ public class AssistantPanel extends JPanel {
         send.setEnabled(!value);
     }
 
-    // ---------------------------------------------------------------- helpers
-
     private static JButton iconButton(Ikon ikon, int size, Color color, String style, String tooltip) {
         JButton button = new JButton(Ui.icon(ikon, size, color));
         button.setToolTipText(tooltip);
@@ -494,7 +477,6 @@ public class AssistantPanel extends JPanel {
         return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\n", "<br>");
     }
 
-    /** Renders the assistant's light formatting: **bold** and "- " bullets. */
     private static String format(String text) {
         StringBuilder out = new StringBuilder();
         String[] lines = text.strip().split("\n");

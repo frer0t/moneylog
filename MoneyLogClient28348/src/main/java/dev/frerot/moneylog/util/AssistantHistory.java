@@ -7,10 +7,6 @@ import dev.frerot.moneylog.dto.ChatMessageDto;
 import dev.frerot.moneylog.dto.ChatReplyDto;
 import dev.frerot.moneylog.dto.TransactionDraftDto;
 
-/**
- * The assistant conversation for the logged-in user. It lives outside the windows so it survives switching pages,
- * and it is cleared on logout.
- */
 public final class AssistantHistory {
 
     public enum CardState {
@@ -37,7 +33,6 @@ public final class AssistantHistory {
             return text;
         }
 
-        /** The assistant's reply, or null for the user's own messages. */
         public ChatReplyDto reply() {
             return reply;
         }
@@ -90,7 +85,6 @@ public final class AssistantHistory {
         open = false;
     }
 
-    /** The conversation as sent to the server, including what happened to each transaction card. */
     public static synchronized List<ChatMessageDto> conversation() {
         List<ChatMessageDto> messages = new ArrayList<>();
         for (Entry e : ENTRIES) {

@@ -15,7 +15,6 @@ public class AssistantController {
         return ServerConnection.ai().chat(Session.token(), conversation);
     }
 
-    /** Saves a proposed transaction through the normal transaction service, with all of its checks. */
     public TransactionDto add(TransactionDraftDto draft, boolean force) throws Exception {
         TransactionDto transaction = new TransactionDto(null, draft.amount(), draft.type(), draft.date(),
                 draft.description(), draft.accountId(), null, draft.categoryId(), null, draft.tags());

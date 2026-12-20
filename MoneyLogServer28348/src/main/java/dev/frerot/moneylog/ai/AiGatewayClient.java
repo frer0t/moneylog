@@ -13,13 +13,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-/**
- * Minimal client for the Vercel AI Gateway's OpenAI-compatible chat completions endpoint.
- * The model is a "provider/model" id, so switching provider is only a change to AI_MODEL in .env.
- */
 public class AiGatewayClient {
 
-    /** The gateway refused the request because of a rate limit (the free tier allows a few requests a minute). */
     public static class RateLimitedException extends IOException {
         private static final long serialVersionUID = 1L;
 
@@ -28,7 +23,6 @@ public class AiGatewayClient {
         }
     }
 
-    /** One chat message sent to the model. role is "user" or "assistant". */
     public record Message(String role, String content) {
     }
 
@@ -52,10 +46,6 @@ public class AiGatewayClient {
         return model;
     }
 
-    /**
-     * Sends a system prompt plus the conversation and returns the assistant's reply, which is asked to be a JSON
-     * object. maxTokens must leave room for hidden reasoning: reasoning models spend part of it before they answer.
-     */
     public String completeJson(String system, List<Message> conversation, int maxTokens) throws IOException {
         ObjectNode body = json.createObjectNode();
         body.put("model", model);
