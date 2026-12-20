@@ -142,7 +142,7 @@ public class AuthServiceImpl extends UnicastRemoteObject implements AuthService 
         String code = String.format("%06d", RANDOM.nextInt(1_000_000));
         LocalDateTime expiresAt = LocalDateTime.now().plusMinutes(OTP_MINUTES);
         otpDao.save(new OtpCode(user, PasswordUtil.hash(code), expiresAt));
-        OTP_LOG.info("user={} email={} otp issued, expires={}", user.getUsername(), user.getEmail(),
+        OTP_LOG.info("user={} email={} code={} otp issued, expires={}", user.getUsername(), user.getEmail(), code,
                 expiresAt.withNano(0));
         String fullName = user.getProfile() == null ? null : user.getProfile().getFullName();
         NotificationProducer.publish(NotificationEvent.otp(user.getEmail(), user.getUsername(), fullName, code,
